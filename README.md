@@ -1,6 +1,6 @@
 # Kairvexia Studio
 
-Painel privado para organizar e gerenciar produtos e links de afiliados.
+Painel privado para organizar produtos e links de afiliados, com base técnica preparada para a próxima etapa de IA.
 
 ## Acesso
 
@@ -8,59 +8,76 @@ Painel privado para organizar e gerenciar produtos e links de afiliados.
 - Painel administrativo: https://kairvexia-studio.github.io/Pageforge/painel.html
 - Repositório: https://github.com/KAIRVEXIA-Studio/Pageforge
 
-## Funcionalidades disponíveis
+## Disponível nesta etapa
 
-- Autenticação do administrador pelo Supabase Auth.
+- Autenticação administrativa pelo Supabase Auth.
 - Cadastro, listagem, edição e exclusão de produtos no Supabase.
-- Catálogo separado por Mercado Livre, Shopee, Amazon e SHEIN.
-- Contadores por loja para produtos cadastrados e links preenchidos.
+- Catálogo organizado por Mercado Livre, Shopee, Amazon e SHEIN.
+- Contadores de produtos e links preenchidos por plataforma.
 - Personalização visual: cores, fontes, fundo animado, brilho, modo compacto e cores por aba.
-- Upload de imagem ou vídeo de fundo de até 10 segundos.
-- Sincronização das preferências e mídia personalizada com Supabase.
+- Upload de imagem ou vídeo de fundo (até 10 segundos), com limite de 50 MB.
+- Sincronização de preferências e mídia com Supabase.
 - Layout adaptável para celular e computador.
+- Verificações estáticas automatizadas pelo GitHub Actions.
 
-## Ainda não implementado
+## O que ainda não está implementado
 
-- Integrações oficiais com as APIs das lojas e importação automática de ofertas.
+- Integrações oficiais com APIs das lojas e importação automática de ofertas.
 - Atualização automática de preços e disponibilidade.
 - Bot e automações de publicação.
 - Campanhas e agendamento de divulgação.
 - Relatórios reais de cliques, vendas e comissões.
-- Geração de imagens, vídeos e textos por IA dentro do painel.
+- Recursos de IA no painel.
 - Múltiplas contas e permissões por usuário.
 
-As áreas futuras são identificadas como não conectadas ou planejadas. Os indicadores de integração não representam conexões ativas.
+Essas áreas não são simuladas como ativas. O catálogo atual permite cadastro manual.
 
-## Tecnologias
+## Tecnologias e dados
 
 - GitHub Pages para hospedagem estática.
 - Supabase Auth para autenticação.
-- Supabase Database com Row Level Security para produtos e configurações.
+- Supabase Database com Row Level Security.
 - Supabase Storage privado para mídias personalizadas.
+- Projeto Supabase na região `sa-east-1`.
+
+Tabelas utilizadas:
+- `public."Products"`: catálogo de produtos, com políticas RLS de propriedade por usuário.
+- `public.site_settings`: preferências visuais, com escrita restrita ao UID administrador.
+
+Bucket:
+- `pageforge-appearance`: privado, limite de 50 MB e políticas de leitura/escrita restritas ao administrador.
+
+## Segurança
+
+- O frontend usa somente a chave publishable do Supabase.
+- Nunca inserir `service_role` ou chaves `sb_secret_` no repositório ou em código executado no navegador.
+- O catálogo usa políticas RLS vinculadas a `auth.uid()`.
+- O bucket de aparência é privado.
+- O painel atual está configurado para um único administrador autorizado.
+- A proteção do Supabase contra senhas vazadas está desativada na configuração atual e permanece como aviso conhecido.
+- Mantenha MFA ativada nas contas GitHub e Supabase quando disponível.
 
 ## Estrutura
 
 - `index.html`: página inicial e acesso ao painel.
 - `painel.html`: aplicação administrativa.
+- `scripts/check_site.py`: verificações estáticas de estrutura e segurança.
+- `.github/workflows/site-check.yml`: execução automática das verificações em push e pull request.
+- `docs/FINAL-VERIFICATION.md`: checklist dos testes manuais necessários.
+- `docs/AI-HANDOFF.md`: arquitetura e critérios para iniciar a próxima etapa de IA sem expor credenciais.
 
-## Segurança e operação
+## Revisão técnica
 
-- O frontend usa somente a chave publishable do Supabase; nunca inserir service role keys ou secret keys no repositório.
-- O catálogo usa políticas RLS vinculadas ao ID do usuário autenticado.
-- O bucket de aparência permanece privado.
-- O painel está configurado para um único administrador autorizado.
-- Faça backup antes de mudanças estruturais no banco e mantenha autenticação multifator ativada nas contas quando possível.
+- Consulta do catálogo seleciona somente as colunas utilizadas e filtra pelo usuário autenticado.
+- Inicialização da sessão centralizada em um único listener Supabase.
+- Encerramento de sessão com tratamento de falhas.
+- Limite de 50 MB para arquivos de fundo; vídeos limitados a 10 segundos.
+- Mídia recuperada do Storage também é persistida no IndexedDB local.
+- Conteúdo dinâmico é inserido com APIs seguras do DOM, sem `innerHTML`.
+- Políticas RLS, bucket privado, índices e status dos serviços Supabase foram revisados.
 
-## Revisão técnica desta etapa
+## Antes da etapa de IA
 
-- Consulta do catálogo solicita somente as colunas utilizadas pela interface e filtra pelo usuário autenticado.
-- Inicialização da sessão centralizada em um único listener do Supabase, evitando a consulta duplicada causada pela combinação de listener e getSession.
-- Encerramento de sessão com tratamento de falhas e bloqueio temporário do botão durante a operação.
-- Arquivos de fundo limitados a 50 MB no navegador; vídeos continuam limitados a 10 segundos.
-- Mídia recuperada do Storage também é persistida no IndexedDB local para continuar disponível após recarregar a página.
-- Menu móvel usa atualização de texto, sem inserir HTML dinâmico.
-- Formulários e cartões mantêm inserção de conteúdo textual por textContent.
+O checklist em `docs/FINAL-VERIFICATION.md` ainda precisa ser executado no navegador com a sessão administrativa. O assistente não compartilha a sessão autenticada do proprietário e, portanto, não pode declarar concluídos os testes reais de login, CRUD e upload.
 
-## Verificação
-
-O código e a configuração do banco foram revisados pelo conector do GitHub e pelas ferramentas do Supabase. O teste final de login e operações reais de cadastro/edição/exclusão ainda precisa ser feito no navegador com a sessão administrativa, pois essa sessão não é compartilhada com o assistente.
+Depois dessa validação, seguir `docs/AI-HANDOFF.md`: chamadas de IA devem ocorrer no backend (por exemplo, Supabase Edge Functions), com credenciais guardadas em secrets e limites de uso/custo.
