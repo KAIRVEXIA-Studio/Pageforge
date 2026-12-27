@@ -555,6 +555,7 @@ async function loadBackgroundBlob(){
 }
 async function selectBackgroundFile(file,type){
   if(!file)return;
+  if(file.size>50*1024*1024){alert('O arquivo precisa ter no máximo 50 MB.');return;}
   if(type==='image'&&!file.type.startsWith('image/')){alert('Escolha um arquivo de imagem.');return;}
   if(type==='video'){
     if(!file.type.startsWith('video/')){alert('Escolha um arquivo de vídeo.');return;}
@@ -663,8 +664,8 @@ document.querySelectorAll('.nav button').forEach(button=>{
   });
 });
 const sidebarElement=document.querySelector('.sidebar');
-$('mobileMenuToggle').addEventListener('click',()=>{const open=sidebarElement.classList.toggle('menu-open');$('mobileMenuToggle').setAttribute('aria-expanded',String(open));$('mobileMenuToggle').innerHTML=open?'✕ <span>Fechar</span>':'☰ <span>Menu</span>';});
-document.querySelectorAll('.nav button').forEach(button=>button.addEventListener('click',()=>{if(window.matchMedia('(max-width: 800px)').matches){sidebarElement.classList.remove('menu-open');$('mobileMenuToggle').setAttribute('aria-expanded','false');$('mobileMenuToggle').innerHTML='☰ <span>Menu</span>';}}));
+$('mobileMenuToggle').addEventListener('click',()=>{const open=sidebarElement.classList.toggle('menu-open');$('mobileMenuToggle').setAttribute('aria-expanded',String(open));$('mobileMenuToggle').textContent=open?'✕ Fechar':'☰ Menu';});
+document.querySelectorAll('.nav button').forEach(button=>button.addEventListener('click',()=>{if(window.matchMedia('(max-width: 800px)').matches){sidebarElement.classList.remove('menu-open');$('mobileMenuToggle').setAttribute('aria-expanded','false');$('mobileMenuToggle').textContent='☰ Menu';}}));
 $('openSettings').addEventListener('click',openSettings);
 $('chooseBackgroundImage').addEventListener('click',()=>$('backgroundImageFile').click());
 $('chooseBackgroundVideo').addEventListener('click',()=>$('backgroundVideoFile').click());
@@ -741,7 +742,7 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
       if(!signedError&&signed?.signedUrl){
         try{
           const response=await fetch(signed.signedUrl);
-          if(response.ok){const blob=await response.blob();showBackgroundBlob(blob,appearance.backgroundMediaType);}
+          if(response.ok){const blob=await response.blob();try{await saveBackgroundBlob(blob);}catch(e){}showBackgroundBlob(blob,appearance.backgroundMediaType);}
         }catch(e){}
       }
     }
@@ -778,6 +779,7 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
 
   const byId = id => document.getElementById(id);
   let currentUser = null;
+  let sessionInitialized = false;
   let products = [];
   let editingId = null;
   const platformSections = {
@@ -807,6 +809,10 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
       message("authMessage","Esta conta não tem autorização para acessar o painel.",true);
       return;
     }
+    const nextUserId=user?.id||null;
+    const activeUserId=currentUser?.id||null;
+    if(sessionInitialized&&nextUserId===activeUserId)return;
+    sessionInitialized=true;
     currentUser=user;
     setConnected(!!user);
     if(user){ await loadProducts(); if(window.kairvexiaLoadCloudAppearance) await window.kairvexiaLoadCloudAppearance(); }
@@ -814,7 +820,7 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
   async function loadProducts(){
     if(!currentUser)return;
     message("productMessage","Atualizando catálogo...");
-    const {data,error}=await db.from("Products").select("*").eq("user_id",currentUser.id).order("name",{ascending:true});
+    const {data,error}=await db.from("Products").select("id,plataform,category,name,image,price,description,link,sales,user_id").eq("user_id",currentUser.id).order("name",{ascending:true});
     if(error){
       message("productMessage","Erro ao carregar produtos: "+error.message,true);
       return;
@@ -932,7 +938,7 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
     try{
       const {data,error}=await db.auth.signInWithPassword({email:byId("loginEmail").value.trim(),password:byId("loginPassword").value});
       if(error){message("authMessage","Não foi possível entrar: "+error.message,true);return;}
-      await handleSession(data.session);
+      // A mudança de sessão é processada pelo listener único do Supabase.
     }catch(error){
       message("authMessage","Falha de conexão ao entrar: "+(error?.message||"tente novamente."),true);
     }finally{
@@ -940,12 +946,21 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
     }
   });
   byId("logoutButton").addEventListener("click",async()=>{
-    await db.auth.signOut();currentUser=null;products=[];setConnected(false);
+    const button=byId("logoutButton");button.disabled=true;
+    try{
+      const {error}=await db.auth.signOut();
+      if(error)throw error;
+      currentUser=null;products=[];resetProductForm();setConnected(false);
+    }catch(error){message("authMessage","Não foi possível encerrar a sessão: "+(error?.message||"tente novamente."),true);}
+    finally{button.disabled=false;}
   });
   byId("productForm").addEventListener("submit",saveProduct);
   byId("cancelEditButton").addEventListener("click",resetProductForm);
-  db.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>handleSession(session),0);});
-  db.auth.getSession().then(({data})=>handleSession(data.session));
+  db.auth.onAuthStateChange((event,session)=>{
+    if(event==="INITIAL_SESSION"||event==="SIGNED_IN"||event==="SIGNED_OUT"||event==="USER_UPDATED"){
+      setTimeout(()=>handleSession(session),0);
+    }
+  });
 })();
 </script>
 
