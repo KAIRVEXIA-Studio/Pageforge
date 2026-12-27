@@ -8,7 +8,7 @@
 - Modelo: `onnx-community/Qwen2.5-0.5B-Instruct`, variante quantizada Q4.
 - A biblioteca tenta WebGPU quando disponível e usa WASM/CPU como alternativa.
 - O modelo só é carregado quando o administrador clica em ativar.
-- O primeiro download é de aproximadamente 500 MB; o navegador pode armazenar os arquivos em cache.
+- O primeiro download é de aproximadamente 786 MB; o navegador pode armazenar os arquivos em cache.
 - Os prompts e os dados de produto são processados no dispositivo. A biblioteca e o modelo são baixados de CDN/Hugging Face, mas o conteúdo do usuário não é enviado a um provedor remoto.
 - A primeira versão gera descrições, títulos, legendas, roteiros curtos e ideias de campanha. Não gera mídia, não salva automaticamente no catálogo e não publica.
 
