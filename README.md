@@ -42,7 +42,7 @@ Essas áreas não são simuladas como ativas. O catálogo atual permite cadastro
 
 Tabelas utilizadas:
 - `public."Products"`: catálogo de produtos, com políticas RLS de propriedade por usuário.
-- `public.site_settings`: preferências visuais, com escrita restrita ao UID administrador.
+- `public.site_settings`: preferências visuais, com leitura e escrita restritas ao administrador autenticado.
 
 Bucket:
 - `pageforge-appearance`: privado, limite de 50 MB e políticas de leitura/escrita restritas ao administrador.
@@ -65,6 +65,7 @@ Bucket:
 - `.github/workflows/site-check.yml`: execução automática das verificações em push e pull request.
 - `docs/FINAL-VERIFICATION.md`: checklist dos testes manuais necessários.
 - `docs/AI-HANDOFF.md`: arquitetura e critérios para iniciar a próxima etapa de IA sem expor credenciais.
+- `docs/DATABASE-SECURITY.md`: matriz de políticas RLS e revisão do Storage.
 
 ## Revisão técnica
 
