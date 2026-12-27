@@ -274,6 +274,23 @@ body:not(.authenticated) .layout,body:not(.authenticated) .settings-overlay{disp
 .store-product-count{color:#ffb0a7}
 @media(max-width:620px){.product-form{grid-template-columns:1fr}.product-form label.full,.product-form .form-actions{grid-column:1}.product-card{grid-template-columns:54px minmax(0,1fr)}.product-card img{width:54px;height:54px}.product-card .product-actions{grid-column:1/-1}.auth-card{padding:24px}}
 
+
+/* Estúdio IA — primeira etapa local */
+.ai-engine-panel{border-color:rgba(255,117,104,.3)}
+.ai-engine-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.ai-engine-head h2{margin:0 0 7px}
+.ai-engine-status{min-height:22px;color:#ffc0b8;font-size:12px;line-height:1.5;margin:10px 0}
+.ai-model-note{padding:13px 14px;border:1px solid rgba(255,193,120,.2);border-radius:11px;background:rgba(130,83,35,.1);color:#e8d2b8;font-size:12px;line-height:1.6}
+.ai-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.ai-form label,.ai-result-label{display:grid;gap:7px;margin:13px 0;color:#d9d6eb;font-size:12px;font-weight:700}
+.ai-form select,.ai-form textarea,.ai-result{width:100%;padding:12px;border:1px solid #393653;border-radius:10px;background:#171727;color:#fff;font:inherit}
+.ai-form textarea{min-height:88px;resize:vertical}
+.ai-form .ai-full{grid-column:1/-1}
+.ai-form .actions{margin:12px 0 4px}
+.ai-result{min-height:220px;resize:vertical;line-height:1.6;font-size:13px}
+.ai-result-label{margin-top:22px}
+@media(max-width:620px){.ai-form{grid-template-columns:1fr}.ai-form .ai-full{grid-column:1}.ai-engine-head{display:block}.ai-result{min-height:190px}}
+
 </style>
 </head>
 <body>
@@ -417,13 +434,33 @@ body:not(.authenticated) .layout,body:not(.authenticated) .settings-overlay{disp
   </section>
 
   <section id="ia" class="section">
-    <div class="heading"><h1>Estúdio IA</h1><p>Uma área para preparar materiais publicitários sem precisar criar tudo manualmente.</p></div>
-    <div class="modules">
-      <div class="module"><div class="bigico">🖼</div><div><h3>Imagens de anúncio</h3><p>Artes promocionais a partir das informações do produto.</p><span class="tag">Planejado</span></div></div>
-      <div class="module"><div class="bigico">▶</div><div><h3>Vídeos curtos</h3><p>Roteiros e vídeos verticais para redes sociais.</p><span class="tag">Planejado</span></div></div>
-      <div class="module"><div class="bigico">✎</div><div><h3>Textos e legendas</h3><p>Descrições, chamadas e variações de copy.</p><span class="tag">Planejado</span></div></div>
-      <div class="module"><div class="bigico">◉</div><div><h3>Variações de campanha</h3><p>Adapte uma oferta para diferentes públicos e canais.</p><span class="tag">Planejado</span></div></div>
+    <div class="heading"><h1>Estúdio IA</h1><p>Crie materiais para seus produtos com um modelo de linguagem executado no próprio navegador.</p></div>
+    <div class="panel ai-engine-panel">
+      <div class="ai-engine-head"><div><h2>Motor de IA local</h2><p class="sub">Sem mensalidade, sem chave de API e sem enviar seus textos a um serviço de IA. O modelo roda neste dispositivo.</p></div><span class="tag">Gratuito • local</span></div>
+      <div class="ai-engine-status" id="aiEngineStatus" role="status">Modelo ainda não carregado. A ativação é opcional.</div>
+      <div class="ai-model-note"><strong>Antes de ativar:</strong> o primeiro carregamento baixa aproximadamente 500 MB de arquivos do modelo. É necessário estar conectado à internet; depois, o navegador poderá reutilizar o cache. A velocidade depende do aparelho e do navegador. Em aparelhos incompatíveis, a execução pode ficar lenta.</div>
+      <div class="actions"><button class="action" id="aiLoadButton" type="button">Ativar IA neste dispositivo</button><button class="action secondary" id="aiUnloadButton" type="button" disabled>Descarregar modelo</button></div>
     </div>
+    <div class="panel">
+      <h2>Gerar conteúdo</h2>
+      <p class="sub">Escolha um produto cadastrado ou descreva uma ideia. Revise tudo antes de usar: modelos pequenos podem cometer erros.</p>
+      <div class="ai-form">
+        <label>Produto do catálogo<select id="aiProductSelect"><option value="">Nenhum produto selecionado</option></select></label>
+        <label>Tipo de conteúdo<select id="aiTaskSelect">
+          <option value="description">Descrição comercial do produto</option>
+          <option value="title">Títulos para anúncio</option>
+          <option value="caption">Legenda para Instagram</option>
+          <option value="short-video">Roteiro de vídeo curto</option>
+          <option value="campaign">Ideias de campanha</option>
+        </select></label>
+        <label class="ai-full">Instruções adicionais<textarea id="aiExtraPrompt" maxlength="1200" placeholder="Ex.: tom direto, público jovem, destacar praticidade..."></textarea></label>
+        <div class="ai-full actions"><button class="action" id="aiGenerateButton" type="button" disabled>Gerar conteúdo</button><button class="action secondary" id="aiCopyButton" type="button" disabled>Copiar resultado</button></div>
+      </div>
+      <label class="ai-result-label" for="aiResult">Resultado — você pode editar antes de copiar</label>
+      <textarea id="aiResult" class="ai-result" maxlength="12000" placeholder="O conteúdo gerado aparecerá aqui." spellcheck="true"></textarea>
+      <div class="ai-engine-status" id="aiResultStatus" role="status"></div>
+    </div>
+    <div class="notice">Nesta primeira etapa, a IA gera somente textos e roteiros. Imagens e vídeos ainda não são gerados. Nenhuma publicação ou alteração no catálogo é feita automaticamente.</div>
   </section>
 
   <section id="campanhas" class="section">
@@ -781,6 +818,10 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
   let currentUser = null;
   let sessionInitialized = false;
   let products = [];
+  window.kairvexiaAIContext = () => ({
+    authenticated: currentUser?.id === ADMIN_USER_ID,
+    products: currentUser?.id === ADMIN_USER_ID ? products.map(({id,name,plataform,category,price,description}) => ({id,name,plataform,category,price,description})) : []
+  });
   let editingId = null;
   const platformSections = {
     "Mercado Livre":"mercadolivre",
@@ -963,6 +1004,8 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
   });
 })();
 </script>
+
+<script type="module" src="./ai.js"></script>
 
 </body>
 </html>
