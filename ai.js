@@ -42,10 +42,12 @@ async function loadModel() {
   if (loadingPromise) return loadingPromise;
 
   loadingPromise = (async () => {
+    let loadingStage = "carregar a biblioteca de IA";
     loadButton.disabled = true;
     setStatus("Preparando a biblioteca e baixando o modelo. Isso pode levar alguns minutos...");
     try {
       if (!pipelineFactory) {
+        loadingStage = "baixar a biblioteca Transformers.js pelo CDN";
         const library = await import(LIBRARY_URL);
         pipelineFactory = library.pipeline;
         library.env.useBrowserCache = true;
@@ -53,6 +55,7 @@ async function loadModel() {
         library.env.allowLocalModels = false;
       }
 
+      loadingStage = "baixar os arquivos do modelo Qwen (download inicial grande)";
       const options = { dtype: "q4" };
       if (navigator.gpu) {
         try {
@@ -61,10 +64,12 @@ async function loadModel() {
         } catch (gpuError) {
           console.warn("WebGPU indisponível para este modelo; tentando WASM.", gpuError);
           setStatus("Aceleração gráfica indisponível. Tentando execução por CPU/WASM...");
+          loadingStage = "inicializar o modelo em CPU/WASM e baixar os arquivos necessários";
           generator = await pipelineFactory("text-generation", MODEL_ID, { ...options, device: "wasm" });
         }
       } else {
         setStatus("Este navegador não oferece WebGPU. Preparando execução por CPU/WASM...");
+        loadingStage = "baixar e inicializar o modelo em CPU/WASM";
         generator = await pipelineFactory("text-generation", MODEL_ID, { ...options, device: "wasm" });
       }
 
@@ -75,7 +80,7 @@ async function loadModel() {
       return generator;
     } catch (error) {
       generator = null;
-      setStatus("Não foi possível carregar a IA: " + (error?.message || "erro desconhecido") + ". Verifique a conexão, memória livre e compatibilidade do navegador.", true);
+      setStatus("Falha ao " + loadingStage + ": " + (error?.message || "erro desconhecido") + ". Tente novamente em Wi-Fi estável e confira o espaço livre do navegador.", true);
       throw error;
     } finally {
       loadingPromise = null;
