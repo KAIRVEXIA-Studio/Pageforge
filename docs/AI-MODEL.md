@@ -12,7 +12,7 @@
 - Repositório: https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct
 - Modelo pequeno de instruções, disponibilizado em formato ONNX compatível com Transformers.js.
 - Configuração: quantização Q4.
-- O modelo é baixado apenas quando o usuário ativa a IA. A variante quantizada ocupa aproximadamente 500 MB, sujeito a mudanças no repositório.
+- O modelo é baixado apenas quando o usuário ativa a IA. A variante quantizada ocupa aproximadamente 786 MB, sujeito a mudanças no repositório.
 - Os arquivos são mantidos no cache do navegador quando suportado.
 
 ## Como usar
