@@ -839,7 +839,7 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
   });
   byId("productForm").addEventListener("submit",saveProduct);
   byId("cancelEditButton").addEventListener("click",resetProductForm);
-  db.auth.onAuthStateChange((_event,session)=>{handleSession(session);});
+  db.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>handleSession(session),0);});
   db.auth.getSession().then(({data})=>handleSession(data.session));
 })();
 </script>
