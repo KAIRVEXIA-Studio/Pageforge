@@ -49,6 +49,12 @@ def check_html(path):
         return False
 
     if path.name == "painel.html":
+        if 'id="ia"' not in source or 'src="./ai.js"' not in source:
+            fail("painel.html: AI Studio section or ai.js module is missing")
+            return False
+        if "window.kairvexiaAIContext" not in source:
+            fail("painel.html: AI product context must be exposed through the admin-checked bridge")
+            return False
         missing_sections = sorted(set(parser.nav_targets) - parser.section_ids)
         if missing_sections:
             fail(f"painel.html: navigation targets without sections: {', '.join(missing_sections)}")
@@ -81,6 +87,17 @@ def main():
         fail("A Supabase secret/service-role key pattern was found in public HTML.")
         return 1
 
+    ai_script = ROOT / "ai.js"
+    if not ai_script.is_file():
+        fail("Missing required file: ai.js")
+        return 1
+    ai_source = ai_script.read_text(encoding="utf-8")
+    if "onnx-community/Qwen2.5-0.5B-Instruct" not in ai_source or "dtype: \"q4\"" not in ai_source:
+        fail("ai.js: expected pinned local model configuration is missing")
+        return 1
+    if re.search(r"service_role|sb_secret_|sk-[A-Za-z0-9]{20,}", ai_source, re.IGNORECASE):
+        fail("A provider or Supabase secret key pattern was found in ai.js.")
+        return 1
     results = [check_html(path) for path in HTML_FILES]
     if all(results):
         print("PASS: static site checks completed.")
