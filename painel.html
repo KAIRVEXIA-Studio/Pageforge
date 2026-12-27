@@ -640,6 +640,7 @@ async function saveAppearance(){
   if(window.kairvexiaSaveCloudAppearance){
     const result=await window.kairvexiaSaveCloudAppearance();
     $('cloudSettingsStatus').textContent=result.ok?'Aparência salva e sincronizada com a nuvem.':'Salva neste dispositivo; falha na nuvem: '+result.error;
+    if(!result.ok)return;
   }
   closeSettings();
 }
@@ -670,15 +671,16 @@ $('chooseBackgroundVideo').addEventListener('click',()=>$('backgroundVideoFile')
 $('backgroundImageFile').addEventListener('change',event=>selectBackgroundFile(event.target.files[0],'image'));
 $('backgroundVideoFile').addEventListener('change',event=>selectBackgroundFile(event.target.files[0],'video'));
 $('removeBackgroundMedia').addEventListener('click',async()=>{
+  if(window.kairvexiaRemoveCloudBackground){
+    const result=await window.kairvexiaRemoveCloudBackground();
+    $('cloudSettingsStatus').textContent=result.ok?'Fundo removido da nuvem.':'Não foi possível remover o fundo da nuvem: '+result.error;
+    if(!result.ok)return;
+  }
   try{await deleteBackgroundBlob();}catch(e){}
   appearance.backgroundMediaType='';
   appearance.backgroundPath='';
   try{localStorage.setItem('kairvexiaStudioAppearance',JSON.stringify(appearance));}catch(e){}
   showBackgroundBlob(null,'');
-  if(window.kairvexiaRemoveCloudBackground){
-    const result=await window.kairvexiaRemoveCloudBackground();
-    $('cloudSettingsStatus').textContent=result.ok?'Fundo removido da nuvem.':'Não foi possível remover o fundo da nuvem: '+result.error;
-  }
 });
 $('closeSettings').addEventListener('click',closeSettings);
 $('settingsOverlay').addEventListener('click',event=>{if(event.target===$('settingsOverlay'))closeSettings();});
