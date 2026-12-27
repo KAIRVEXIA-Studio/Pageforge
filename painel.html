@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#090912">
-<title>Nexora Studio — Central de Controle</title>
+<title>Kairvexia Studio — Central de Controle</title>
 <style>
 :root{--bg:#080811;--panel:#11111e;--panel2:#171729;--line:#292943;--text:#f5f4ff;--muted:#a3a2bd;--purple:#9367ff;--blue:#4778ff;--green:#55d69a}
 *{box-sizing:border-box}
@@ -285,7 +285,7 @@ body:not(.authenticated) .layout,body:not(.authenticated) .settings-overlay{disp
     <h1>Central de Controle</h1>
     <p>Entre com a conta administrativa para acessar seus produtos e configurações.</p>
     <label for="loginEmail">E-mail<input id="loginEmail" type="email" autocomplete="username" required value="godnews021@gmail.com"></label>
-    <label for="loginPassword">Senha<input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Sua senha do Nexora Studio"></label>
+    <label for="loginPassword">Senha<input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Sua senha do Kairvexia Studio"></label>
     <button class="action" id="loginButton" type="submit">Entrar no painel</button>
     <div class="auth-error" id="authMessage" role="status"></div>
   </form>
@@ -308,10 +308,10 @@ body:not(.authenticated) .layout,body:not(.authenticated) .settings-overlay{disp
     <button data-section="relatorios"><span class="ico">▤</span>Relatórios</button>
     <button data-section="config"><span class="ico">⚙</span>Configurações</button>
   </nav>
-  <div class="sidebar-foot"><strong>Projeto em construção</strong><p>O Nexora Studio será um painel privado para organizar produtos, integrações e divulgação.</p></div>
+  <div class="sidebar-foot"><strong>Projeto em construção</strong><p>O Kairvexia Studio será um painel privado para organizar produtos, integrações e divulgação.</p></div>
 </aside>
 <main>
-  <div class="topbar"><div class="crumb"><span class="mobile-brand">Nexora Studio / </span>Área administrativa</div><div class="top-actions"><span class="status" id="connectionStatus">● Conectando ao banco</span><span class="status" id="accountStatus" style="display:none"></span><button class="action secondary" id="logoutButton" type="button">Sair</button><button class="settings-trigger" id="openSettings" type="button" aria-label="Abrir personalização visual" title="Personalizar aparência">⚙</button></div></div>
+  <div class="topbar"><div class="crumb"><span class="mobile-brand">Kairvexia Studio / </span>Área administrativa</div><div class="top-actions"><span class="status" id="connectionStatus">● Conectando ao banco</span><span class="status" id="accountStatus" style="display:none"></span><button class="action secondary" id="logoutButton" type="button">Sair</button><button class="settings-trigger" id="openSettings" type="button" aria-label="Abrir personalização visual" title="Personalizar aparência">⚙</button></div></div>
 
   <section id="inicio" class="section active">
     <div class="heading"><h1>Visão geral</h1><p>Seu centro de controle para produtos, lojas e divulgação. As integrações serão ativadas por etapas.</p></div>
@@ -320,7 +320,7 @@ body:not(.authenticated) .layout,body:not(.authenticated) .settings-overlay{disp
       <div class="metric"><small>Plataformas conectadas</small><strong>0</strong><div class="hint">Nenhuma integração ativada ainda</div></div>
       <div class="metric"><small>Campanhas ativas</small><strong>0</strong><div class="hint">As campanhas aparecerão aqui</div></div>
     </div>
-    <div class="panel"><h2>Áreas do Nexora Studio</h2><p class="sub">Cada área terá uma função específica. Primeiro montamos a estrutura; depois conectamos os serviços reais.</p>
+    <div class="panel"><h2>Áreas do Kairvexia Studio</h2><p class="sub">Cada área terá uma função específica. Primeiro montamos a estrutura; depois conectamos os serviços reais.</p>
       <div class="modules">
         <div class="module"><div class="bigico">▦</div><div><h3>Produtos</h3><p>Cadastre, edite e organize ofertas de diferentes lojas.</p><span class="tag">Gerenciamento</span></div></div>
         <div class="module"><div class="bigico">▣</div><div><h3>Lojas separadas</h3><p>Uma aba independente para Mercado Livre, Shopee, Amazon e SHEIN.</p><span class="tag">Organização por plataforma</span></div></div>
@@ -412,8 +412,8 @@ body:not(.authenticated) .layout,body:not(.authenticated) .settings-overlay{disp
   </section>
 
   <section id="bot" class="section">
-    <div class="heading"><h1>Bot e automações</h1><p>O assistente operacional que poderá trabalhar com os produtos cadastrados no Nexora Studio.</p></div>
-    <div class="panel"><h2>Fluxos planejados</h2><div class="list"><div class="list-item"><span>Receber produtos do Nexora Studio</span><small>Planejado</small></div><div class="list-item"><span>Preparar textos e links de divulgação</span><small>Planejado</small></div><div class="list-item"><span>Publicar em canais autorizados</span><small>Planejado</small></div><div class="list-item"><span>Verificar preço e disponibilidade</span><small>Planejado</small></div></div></div>
+    <div class="heading"><h1>Bot e automações</h1><p>O assistente operacional que poderá trabalhar com os produtos cadastrados no Kairvexia Studio.</p></div>
+    <div class="panel"><h2>Fluxos planejados</h2><div class="list"><div class="list-item"><span>Receber produtos do Kairvexia Studio</span><small>Planejado</small></div><div class="list-item"><span>Preparar textos e links de divulgação</span><small>Planejado</small></div><div class="list-item"><span>Publicar em canais autorizados</span><small>Planejado</small></div><div class="list-item"><span>Verificar preço e disponibilidade</span><small>Planejado</small></div></div></div>
   </section>
 
   <section id="ia" class="section">
@@ -445,7 +445,7 @@ body:not(.authenticated) .layout,body:not(.authenticated) .settings-overlay{disp
 
 <div class="settings-overlay" id="settingsOverlay" aria-hidden="true">
   <aside class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
-    <div class="settings-head"><h2 id="settingsTitle">Personalizar Nexora Studio</h2><button class="settings-close" id="closeSettings" type="button" aria-label="Fechar">×</button></div>
+    <div class="settings-head"><h2 id="settingsTitle">Personalizar Kairvexia Studio</h2><button class="settings-close" id="closeSettings" type="button" aria-label="Fechar">×</button></div>
     <p class="settings-intro">Ajuste a aparência do painel. Suas escolhas serão sincronizadas com sua conta e estarão disponíveis em outros dispositivos.</p><p class="settings-intro" id="cloudSettingsStatus" role="status">Configurações sincronizadas após entrar.</p>
     <div class="settings-group">
       <h3>Fundo e ambiente</h3>
