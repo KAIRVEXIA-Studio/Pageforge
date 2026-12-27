@@ -1,6 +1,6 @@
 # Kairvexia Studio
 
-Painel privado para organizar produtos e links de afiliados, com base técnica preparada para a próxima etapa de IA.
+Painel privado para organizar produtos e links de afiliados, com a primeira ferramenta de IA local integrada.
 
 ## Acesso
 
@@ -14,23 +14,31 @@ Painel privado para organizar produtos e links de afiliados, com base técnica p
 - Cadastro, listagem, edição e exclusão de produtos no Supabase.
 - Catálogo organizado por Mercado Livre, Shopee, Amazon e SHEIN.
 - Contadores de produtos e links preenchidos por plataforma.
-- Personalização visual: cores, fontes, fundo animado, brilho, modo compacto e cores por aba.
+- Personalização visual e sincronização de preferências com o Supabase.
 - Upload de imagem ou vídeo de fundo (até 10 segundos), com limite de 50 MB.
-- Sincronização de preferências e mídia com Supabase.
 - Layout adaptável para celular e computador.
 - Verificações estáticas automatizadas pelo GitHub Actions.
+- Estúdio IA inicial: geração de descrições, títulos, legendas, roteiros e ideias de campanha com modelo executado no navegador.
+
+## IA local — gratuita
+
+- Biblioteca: [Transformers.js](https://github.com/huggingface/transformers.js) (licença Apache-2.0).
+- Modelo: [Qwen2.5-0.5B-Instruct ONNX](https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct).
+- Execução no dispositivo por WebGPU quando compatível, com tentativa de fallback para WASM/CPU.
+- O modelo é baixado sob demanda, aproximadamente 500 MB para a variante quantizada, e pode ser reutilizado pelo cache do navegador.
+- O texto do produto e as instruções são processados localmente pelo modelo; não há chave de provedor nem chamada paga de IA nesta etapa.
+- O modelo é pequeno: resultados podem ser lentos ou imprecisos. Revise sempre antes de publicar.
+- A primeira versão não gera imagens nem vídeos e não publica nada automaticamente.
 
 ## O que ainda não está implementado
 
 - Integrações oficiais com APIs das lojas e importação automática de ofertas.
 - Atualização automática de preços e disponibilidade.
 - Bot e automações de publicação.
-- Campanhas e agendamento de divulgação.
-- Relatórios reais de cliques, vendas e comissões.
-- Recursos de IA no painel.
+- Campanhas agendadas e relatórios reais de cliques, vendas e comissões.
+- Geração de imagens e vídeos por IA.
+- Provedor remoto de IA ou modelo maior (será opcional e sujeito a orçamento).
 - Múltiplas contas e permissões por usuário.
-
-Essas áreas não são simuladas como ativas. O catálogo atual permite cadastro manual.
 
 ## Tecnologias e dados
 
@@ -38,11 +46,11 @@ Essas áreas não são simuladas como ativas. O catálogo atual permite cadastro
 - Supabase Auth para autenticação.
 - Supabase Database com Row Level Security.
 - Supabase Storage privado para mídias personalizadas.
-- Projeto Supabase na região `sa-east-1`.
+- Inferência de texto no navegador com Transformers.js e ONNX Runtime.
 
 Tabelas utilizadas:
 - `public."Products"`: catálogo de produtos, com políticas RLS de propriedade por usuário.
-- `public.site_settings`: preferências visuais, com leitura e escrita restritas ao administrador autenticado.
+- `public.site_settings`: preferências visuais, com leitura e escrita restritas ao administrador.
 
 Bucket:
 - `pageforge-appearance`: privado, limite de 50 MB e políticas de leitura/escrita restritas ao administrador.
@@ -50,35 +58,29 @@ Bucket:
 ## Segurança
 
 - O frontend usa somente a chave publishable do Supabase.
+- Nenhuma chave de provedor de IA foi adicionada ao site ou ao repositório.
+- O Estúdio IA só recebe os produtos expostos por uma função local que verifica a sessão e o UID administrativo.
+- Nenhum conteúdo é enviado a uma API remota de IA pela implementação atual; a biblioteca e os pesos do modelo são baixados de CDNs/Hugging Face.
 - Nunca inserir `service_role` ou chaves `sb_secret_` no repositório ou em código executado no navegador.
 - O catálogo usa políticas RLS vinculadas a `auth.uid()`.
 - O bucket de aparência é privado.
-- O painel atual está configurado para um único administrador autorizado.
 - A proteção do Supabase contra senhas vazadas está desativada na configuração atual e permanece como aviso conhecido.
-- Mantenha MFA ativada nas contas GitHub e Supabase quando disponível.
 
 ## Estrutura
 
 - `index.html`: página inicial e acesso ao painel.
 - `painel.html`: aplicação administrativa.
+- `ai.js`: interface e inferência local do Estúdio IA.
 - `scripts/check_site.py`: verificações estáticas de estrutura e segurança.
-- `.github/workflows/site-check.yml`: execução automática das verificações em push e pull request.
-- `docs/FINAL-VERIFICATION.md`: checklist dos testes manuais necessários.
-- `docs/AI-HANDOFF.md`: arquitetura e critérios para iniciar a próxima etapa de IA sem expor credenciais.
-- `docs/DATABASE-SECURITY.md`: matriz de políticas RLS e revisão do Storage.
+- `.github/workflows/site-check.yml`: verificações automáticas em push e pull request.
+- `docs/AI-HANDOFF.md`: arquitetura e próximos passos da IA.
+- `docs/AI-MODEL.md`: bibliotecas, modelo, licença, limites e instruções da IA local.
+- `docs/FINAL-VERIFICATION.md`: checklist dos testes manuais.
 
 ## Revisão técnica
 
-- Consulta do catálogo seleciona somente as colunas utilizadas e filtra pelo usuário autenticado.
+- Consultas do catálogo selecionam somente as colunas utilizadas e filtram pelo usuário autenticado.
 - Inicialização da sessão centralizada em um único listener Supabase.
-- Encerramento de sessão com tratamento de falhas.
-- Limite de 50 MB para arquivos de fundo; vídeos limitados a 10 segundos.
-- Mídia recuperada do Storage também é persistida no IndexedDB local.
-- Conteúdo dinâmico é inserido com APIs seguras do DOM, sem `innerHTML`.
-- Políticas RLS, bucket privado, índices e status dos serviços Supabase foram revisados.
-
-## Antes da etapa de IA
-
-O checklist em `docs/FINAL-VERIFICATION.md` ainda precisa ser executado no navegador com a sessão administrativa. O assistente não compartilha a sessão autenticada do proprietário e, portanto, não pode declarar concluídos os testes reais de login, CRUD e upload.
-
-Depois dessa validação, seguir `docs/AI-HANDOFF.md`: chamadas de IA devem ocorrer no backend (por exemplo, Supabase Edge Functions), com credenciais guardadas em secrets e limites de uso/custo.
+- Conteúdo dinâmico inserido com APIs seguras do DOM.
+- Políticas RLS, bucket privado, índices e status dos serviços Supabase revisados.
+- O modelo de IA só é carregado quando o administrador solicita.
