@@ -247,10 +247,50 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--warm-accent);outlin
  .metric:hover,.panel:hover,.module:hover,.list-item:hover{transform:none}
 }
 
+
+/* Autenticação e catálogo conectado */
+body:not(.authenticated) .layout,body:not(.authenticated) .settings-overlay{display:none!important}
+.auth-gate{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 75% 10%,rgba(111,73,190,.28),transparent 42%),#080811}
+.auth-card{width:min(430px,100%);padding:30px;border:1px solid #34304e;border-radius:20px;background:linear-gradient(145deg,#191729,#10101a);box-shadow:0 24px 80px rgba(0,0,0,.45)}
+.auth-card h1{margin:0 0 8px;font-size:26px}.auth-card p{color:#aaa8c2;font-size:13px;line-height:1.6}
+.auth-card label,.product-form label{display:grid;gap:7px;margin:13px 0;color:#d9d6eb;font-size:12px;font-weight:700}
+.auth-card input,.product-form input,.product-form select,.product-form textarea{width:100%;padding:12px;border:1px solid #393653;border-radius:10px;background:#171727;color:#fff;font:inherit}
+.auth-card button,.product-form button{width:100%;margin-top:12px}
+.auth-error,.product-message{min-height:20px;margin-top:10px;color:#ffaaa1;font-size:12px}
+.auth-gate[hidden]{display:none}
+.product-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.product-form label.full{grid-column:1/-1}
+.product-form textarea{min-height:88px;resize:vertical}
+.product-form .form-actions{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap}
+.product-form .form-actions button{width:auto;min-width:140px}
+.product-list{display:grid;gap:10px;margin-top:14px}
+.product-card{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:14px;align-items:center;padding:13px;border:1px solid var(--line);border-radius:13px;background:rgba(17,17,29,.86)}
+.product-card img{width:70px;height:70px;object-fit:cover;border-radius:9px;background:#24203c}
+.product-card h3{margin:0 0 5px;font-size:14px}.product-card p{margin:3px 0;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.product-card .product-actions{display:flex;gap:7px;flex-wrap:wrap}
+.product-card .product-actions button{border:1px solid var(--line);border-radius:8px;background:#1b1b2c;color:#eeeaff;padding:8px 10px;font-size:11px}
+.product-card .product-actions button.delete{color:#ffaaa1;border-color:#704047}
+.product-empty{padding:18px;border:1px dashed #45415f;border-radius:12px;color:var(--muted);font-size:13px;text-align:center}
+.store-product-count{color:#ffb0a7}
+@media(max-width:620px){.product-form{grid-template-columns:1fr}.product-form label.full,.product-form .form-actions{grid-column:1}.product-card{grid-template-columns:54px minmax(0,1fr)}.product-card img{width:54px;height:54px}.product-card .product-actions{grid-column:1/-1}.auth-card{padding:24px}}
+
 </style>
 </head>
 <body>
 <div class="ambient-bg" aria-hidden="true"><img id="backgroundFillImage" class="background-fill" alt=""><video id="backgroundFillVideo" class="background-fill" muted autoplay loop playsinline></video><img id="customBackgroundImage" alt=""><video id="customBackgroundVideo" muted autoplay loop playsinline></video></div>
+
+<div class="auth-gate" id="authGate">
+  <form class="auth-card" id="loginForm">
+    <div class="brand" style="padding:0;margin-bottom:18px">Page<span>Forge</span></div>
+    <h1>Central de Controle</h1>
+    <p>Entre com a conta administrativa para acessar seus produtos e configurações.</p>
+    <label for="loginEmail">E-mail<input id="loginEmail" type="email" autocomplete="username" required value="godnews021@gmail.com"></label>
+    <label for="loginPassword">Senha<input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Sua senha do PageForge"></label>
+    <button class="action" id="loginButton" type="submit">Entrar no painel</button>
+    <div class="auth-error" id="authMessage" role="status"></div>
+  </form>
+</div>
+
 <div class="layout">
 <aside class="sidebar">
   <div class="sidebar-head"><div class="brand">Page<span>Forge</span></div><button class="mobile-menu-toggle" id="mobileMenuToggle" type="button" aria-expanded="false" aria-controls="mainNav">☰ <span>Menu</span></button></div>
@@ -271,7 +311,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--warm-accent);outlin
   <div class="sidebar-foot"><strong>Projeto em construção</strong><p>O PageForge será um painel privado para organizar produtos, integrações e divulgação.</p></div>
 </aside>
 <main>
-  <div class="topbar"><div class="crumb"><span class="mobile-brand">PageForge / </span>Área administrativa</div><div class="top-actions"><span class="status">● Estrutura inicial</span><button class="settings-trigger" id="openSettings" type="button" aria-label="Abrir personalização visual" title="Personalizar aparência">⚙</button></div></div>
+  <div class="topbar"><div class="crumb"><span class="mobile-brand">PageForge / </span>Área administrativa</div><div class="top-actions"><span class="status" id="connectionStatus">● Conectando ao banco</span><span class="status" id="accountStatus" style="display:none"></span><button class="action secondary" id="logoutButton" type="button">Sair</button><button class="settings-trigger" id="openSettings" type="button" aria-label="Abrir personalização visual" title="Personalizar aparência">⚙</button></div></div>
 
   <section id="inicio" class="section active">
     <div class="heading"><h1>Visão geral</h1><p>Seu centro de controle para produtos, lojas e divulgação. As integrações serão ativadas por etapas.</p></div>
@@ -291,11 +331,28 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--warm-accent);outlin
     <div class="notice">Importante: esta primeira versão é a estrutura visual do painel. Ela ainda não publica produtos, não envia mensagens e não está conectada às lojas ou à IA.</div>
   </section>
 
+
   <section id="produtos" class="section">
-    <div class="heading"><h1>Produtos</h1><p>Gerencie o catálogo de ofertas que alimentará as campanhas e o bot.</p></div>
-    <div class="panel"><h2>Gerenciador atual</h2><p class="sub">A área atual de cadastro continua separada enquanto preparamos a integração com a base central.</p><a class="action" href="admin.html">Abrir cadastro de produtos ↗</a></div>
-    <div class="panel"><h2>Próximas funções</h2><div class="list"><div class="list-item"><span>Cadastro e edição de produtos</span><small>Atual</small></div><div class="list-item"><span>Importação por link de loja</span><small>Planejado</small></div><div class="list-item"><span>Controle de preço e disponibilidade</span><small>Planejado</small></div><div class="list-item"><span>Links de afiliado por plataforma</span><small>Planejado</small></div></div></div>
+    <div class="heading"><h1>Produtos</h1><p>Cadastre e gerencie seu catálogo. Os dados serão salvos no Supabase e separados por plataforma.</p></div>
+    <div class="panel">
+      <h2 id="productFormTitle">Cadastrar produto</h2>
+      <p class="sub">Preencha os dados da oferta. O cadastro ficará vinculado à sua conta administrativa.</p>
+      <form class="product-form" id="productForm">
+        <label>Nome do produto<input id="productName" maxlength="180" required placeholder="Ex.: Fone Bluetooth"></label>
+        <label>Plataforma<select id="productPlatform" required><option value="Mercado Livre">Mercado Livre</option><option value="Shopee">Shopee</option><option value="Amazon">Amazon</option><option value="SHEIN">SHEIN</option><option value="Outra">Outra</option></select></label>
+        <label>Categoria<input id="productCategory" maxlength="100" placeholder="Ex.: Eletrônicos"></label>
+        <label>Preço<input id="productPrice" maxlength="50" placeholder="Ex.: R$ 89,90"></label>
+        <label>Link da imagem<input id="productImage" type="url" maxlength="1500" placeholder="https://..."></label>
+        <label>Link de afiliado<input id="productLink" type="url" maxlength="2000" placeholder="https://..."></label>
+        <label>Vendas / unidades<input id="productSales" type="number" min="0" step="1" value="0"></label>
+        <label class="full">Descrição<textarea id="productDescription" maxlength="3000" placeholder="Detalhes importantes da oferta"></textarea></label>
+        <div class="form-actions"><button class="action" id="saveProductButton" type="submit">Salvar produto</button><button class="action secondary" id="cancelEditButton" type="button" hidden>Cancelar edição</button></div>
+      </form>
+      <div class="product-message" id="productMessage" role="status"></div>
+    </div>
+    <div class="panel"><h2>Catálogo cadastrado</h2><p class="sub">Todos os produtos salvos na sua conta.</p><div class="product-list" id="allProductsList"><div class="product-empty">Carregando catálogo...</div></div></div>
   </section>
+
 
 
   <section id="mercadolivre" class="section">
@@ -309,6 +366,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--warm-accent);outlin
       <div class="list"><div class="list-item"><span>Produtos do Mercado Livre</span><small>Planejado</small></div><div class="list-item"><span>Links de afiliado do Mercado Livre</span><small>Planejado</small></div><div class="list-item"><span>Importação e atualização de ofertas</span><small>Planejado</small></div><div class="list-item"><span>Histórico e desempenho da loja</span><small>Planejado</small></div></div>
     </div>
     <div class="panel"><h2>Ações desta loja</h2><p class="sub">Os controles serão ativados quando a integração estiver pronta. Esta aba não abre o site externo automaticamente.</p><div class="actions"><button class="action" type="button" disabled style="opacity:.55;cursor:not-allowed">Conectar Mercado Livre — em breve</button></div></div>
+    <div class="panel"><h2>Produtos da loja <span class="store-product-count" id="count-mercadolivre">0</span></h2><div class="product-list" id="list-mercadolivre"><div class="product-empty">Carregando produtos...</div></div></div>
   </section>
 
   <section id="shopee" class="section">
@@ -322,6 +380,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--warm-accent);outlin
       <div class="list"><div class="list-item"><span>Produtos da Shopee</span><small>Planejado</small></div><div class="list-item"><span>Links de afiliado da Shopee</span><small>Planejado</small></div><div class="list-item"><span>Importação e atualização de ofertas</span><small>Planejado</small></div><div class="list-item"><span>Histórico e desempenho da loja</span><small>Planejado</small></div></div>
     </div>
     <div class="panel"><h2>Ações desta loja</h2><p class="sub">Os controles serão ativados quando a integração estiver pronta. Esta aba não abre o site externo automaticamente.</p><div class="actions"><button class="action" type="button" disabled style="opacity:.55;cursor:not-allowed">Conectar Shopee — em breve</button></div></div>
+    <div class="panel"><h2>Produtos da loja <span class="store-product-count" id="count-shopee">0</span></h2><div class="product-list" id="list-shopee"><div class="product-empty">Carregando produtos...</div></div></div>
   </section>
 
   <section id="amazon" class="section">
@@ -335,6 +394,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--warm-accent);outlin
       <div class="list"><div class="list-item"><span>Produtos da Amazon</span><small>Planejado</small></div><div class="list-item"><span>Links do programa de associados</span><small>Planejado</small></div><div class="list-item"><span>Importação e atualização de ofertas</span><small>Planejado</small></div><div class="list-item"><span>Histórico e desempenho da loja</span><small>Planejado</small></div></div>
     </div>
     <div class="panel"><h2>Ações desta loja</h2><p class="sub">Os controles serão ativados quando a integração estiver pronta. Esta aba não abre o site externo automaticamente.</p><div class="actions"><button class="action" type="button" disabled style="opacity:.55;cursor:not-allowed">Conectar Amazon — em breve</button></div></div>
+    <div class="panel"><h2>Produtos da loja <span class="store-product-count" id="count-amazon">0</span></h2><div class="product-list" id="list-amazon"><div class="product-empty">Carregando produtos...</div></div></div>
   </section>
 
   <section id="shein" class="section">
@@ -348,6 +408,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--warm-accent);outlin
       <div class="list"><div class="list-item"><span>Produtos da SHEIN</span><small>Planejado</small></div><div class="list-item"><span>Links de afiliado da SHEIN</span><small>Planejado</small></div><div class="list-item"><span>Importação e atualização de ofertas</span><small>Planejado</small></div><div class="list-item"><span>Histórico e desempenho da loja</span><small>Planejado</small></div></div>
     </div>
     <div class="panel"><h2>Ações desta loja</h2><p class="sub">Os controles serão ativados quando a integração estiver pronta. Esta aba não abre o site externo automaticamente.</p><div class="actions"><button class="action" type="button" disabled style="opacity:.55;cursor:not-allowed">Conectar SHEIN — em breve</button></div></div>
+    <div class="panel"><h2>Produtos da loja <span class="store-product-count" id="count-shein">0</span></h2><div class="product-list" id="list-shein"><div class="product-empty">Carregando produtos...</div></div></div>
   </section>
 
   <section id="bot" class="section">
@@ -621,5 +682,167 @@ loadBackgroundBlob();
 window.addEventListener('resize',fitBackgroundMedia);
 window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,120));
 </script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+  const SUPABASE_URL = "https://hsqsihwfglgewqpcezye.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_WyH51uYRx-M0AKexAYNTPg_S-goVLlx";
+  const ADMIN_EMAIL = "godnews021@gmail.com";
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const byId = id => document.getElementById(id);
+  let currentUser = null;
+  let products = [];
+  let editingId = null;
+  const platformSections = {
+    "Mercado Livre":"mercadolivre",
+    "Shopee":"shopee",
+    "Amazon":"amazon",
+    "SHEIN":"shein"
+  };
+
+  function message(id,text,isError=false){
+    const el=byId(id); if(!el)return;
+    el.textContent=text;
+    el.style.color=isError?"#ffaaa1":"#80e0b1";
+  }
+  function setConnected(connected){
+    document.body.classList.toggle("authenticated",connected);
+    byId("authGate").hidden=connected;
+    byId("connectionStatus").textContent=connected?"● Supabase conectado":"● Desconectado";
+    byId("accountStatus").style.display=connected?"inline-flex":"none";
+    byId("accountStatus").textContent=connected?currentUser.email:"";
+  }
+  async function handleSession(session){
+    const user=session?.user||null;
+    if(user && (user.email||"").toLowerCase()!==ADMIN_EMAIL){
+      await db.auth.signOut();
+      currentUser=null;setConnected(false);
+      message("authMessage","Esta conta não tem autorização para acessar o painel.",true);
+      return;
+    }
+    currentUser=user;
+    setConnected(!!user);
+    if(user) await loadProducts();
+  }
+  async function loadProducts(){
+    if(!currentUser)return;
+    message("productMessage","Atualizando catálogo...");
+    const {data,error}=await db.from("Products").select("*").order("name",{ascending:true});
+    if(error){
+      message("productMessage","Erro ao carregar produtos: "+error.message,true);
+      return;
+    }
+    products=data||[];
+    renderProducts();
+    message("productMessage",products.length+" produto(s) carregado(s).");
+  }
+  function makeProductCard(product){
+    const card=document.createElement("article");card.className="product-card";
+    const img=document.createElement("img");img.alt="";img.loading="lazy";
+    if(product.image){img.src=product.image;img.onerror=()=>{img.removeAttribute("src");img.style.visibility="hidden";};}
+    else img.style.visibility="hidden";
+    const info=document.createElement("div");
+    const title=document.createElement("h3");title.textContent=product.name||"Produto sem nome";
+    const platform=document.createElement("p");platform.textContent=(product.plataform||"Sem plataforma")+" • "+(product.price||"Preço não informado");
+    const category=document.createElement("p");category.textContent=product.category||"Sem categoria";
+    const link=document.createElement("p");link.textContent=product.link||"Sem link de afiliado";
+    info.append(title,platform,category,link);
+    const actions=document.createElement("div");actions.className="product-actions";
+    const edit=document.createElement("button");edit.type="button";edit.textContent="Editar";edit.addEventListener("click",()=>startEdit(product));
+    const del=document.createElement("button");del.type="button";del.className="delete";del.textContent="Excluir";del.addEventListener("click",()=>deleteProduct(product.id));
+    actions.append(edit,del);
+    card.append(img,info,actions);
+    return card;
+  }
+  function renderList(container,items){
+    container.replaceChildren();
+    if(!items.length){const empty=document.createElement("div");empty.className="product-empty";empty.textContent="Nenhum produto cadastrado nesta área.";container.append(empty);return;}
+    items.forEach(item=>container.append(makeProductCard(item)));
+  }
+  function renderProducts(){
+    renderList(byId("allProductsList"),products);
+    for(const [platform,section] of Object.entries(platformSections)){
+      const items=products.filter(p=>(p.plataform||"").toLowerCase()===platform.toLowerCase());
+      byId("count-"+section).textContent=String(items.length);
+      renderList(byId("list-"+section),items);
+    }
+    const overviewCount=document.querySelector("#inicio .grid .metric strong");
+    if(overviewCount)overviewCount.textContent=String(products.length);
+  }
+  function startEdit(product){
+    editingId=product.id;
+    byId("productFormTitle").textContent="Editar produto";
+    byId("productName").value=product.name||"";
+    byId("productPlatform").value=product.plataform||"Outra";
+    byId("productCategory").value=product.category||"";
+    byId("productPrice").value=product.price||"";
+    byId("productImage").value=product.image||"";
+    byId("productLink").value=product.link||"";
+    byId("productSales").value=product.sales??0;
+    byId("productDescription").value=product.description||"";
+    byId("saveProductButton").textContent="Salvar alterações";
+    byId("cancelEditButton").hidden=false;
+    document.querySelector('[data-section="produtos"]').click();
+    byId("productName").focus();
+  }
+  function resetProductForm(){
+    editingId=null;byId("productForm").reset();
+    byId("productSales").value="0";
+    byId("productFormTitle").textContent="Cadastrar produto";
+    byId("saveProductButton").textContent="Salvar produto";
+    byId("cancelEditButton").hidden=true;
+  }
+  async function saveProduct(event){
+    event.preventDefault();
+    if(!currentUser){message("productMessage","Faça login novamente.",true);return;}
+    const payload={
+      name:byId("productName").value.trim(),
+      plataform:byId("productPlatform").value,
+      category:byId("productCategory").value.trim()||null,
+      price:byId("productPrice").value.trim()||null,
+      image:byId("productImage").value.trim()||null,
+      link:byId("productLink").value.trim()||null,
+      sales:Math.max(0,Math.trunc(Number(byId("productSales").value)||0)),
+      description:byId("productDescription").value.trim()||null,
+      user_id:currentUser.id
+    };
+    if(!payload.name){message("productMessage","Informe o nome do produto.",true);return;}
+    const button=byId("saveProductButton");button.disabled=true;button.textContent="Salvando...";
+    const result=editingId
+      ? await db.from("Products").update(payload).eq("id",editingId).eq("user_id",currentUser.id).select().single()
+      : await db.from("Products").insert(payload).select().single();
+    button.disabled=false;
+    if(result.error){message("productMessage","Não foi possível salvar: "+result.error.message,true);button.textContent=editingId?"Salvar alterações":"Salvar produto";return;}
+    resetProductForm();
+    await loadProducts();
+    message("productMessage","Produto salvo com sucesso.");
+  }
+  async function deleteProduct(id){
+    const item=products.find(p=>p.id===id);
+    if(!item||!confirm('Excluir "'+(item.name||"este produto")+'"? Esta ação não pode ser desfeita.'))return;
+    const {error}=await db.from("Products").delete().eq("id",id).eq("user_id",currentUser.id);
+    if(error){message("productMessage","Erro ao excluir: "+error.message,true);return;}
+    await loadProducts();message("productMessage","Produto excluído.");
+  }
+  byId("loginForm").addEventListener("submit",async event=>{
+    event.preventDefault();
+    const button=byId("loginButton");button.disabled=true;button.textContent="Entrando...";
+    message("authMessage","");
+    const {data,error}=await db.auth.signInWithPassword({email:byId("loginEmail").value.trim(),password:byId("loginPassword").value});
+    button.disabled=false;button.textContent="Entrar no painel";
+    if(error){message("authMessage","Não foi possível entrar: "+error.message,true);return;}
+    await handleSession(data.session);
+  });
+  byId("logoutButton").addEventListener("click",async()=>{
+    await db.auth.signOut();currentUser=null;products=[];setConnected(false);
+  });
+  byId("productForm").addEventListener("submit",saveProduct);
+  byId("cancelEditButton").addEventListener("click",resetProductForm);
+  db.auth.onAuthStateChange((_event,session)=>{handleSession(session);});
+  db.auth.getSession().then(({data})=>handleSession(data.session));
+})();
+</script>
+
 </body>
 </html>
