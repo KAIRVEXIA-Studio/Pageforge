@@ -1,63 +1,55 @@
-# Kairvexia Studio — handoff para a etapa de IA
+# Kairvexia Studio — handoff da IA
 
-Este documento prepara a próxima etapa sem implementar chamadas de IA, contratar serviços ou criar custos agora.
+## Estado atual
 
-## Estado da base
+- O Estúdio IA foi adicionado ao painel.
+- A primeira versão executa inferência local no navegador, sem chave de API e sem cobrança por token.
+- Biblioteca: Transformers.js 4.3.2, do repositório oficial `huggingface/transformers.js`.
+- Modelo: `onnx-community/Qwen2.5-0.5B-Instruct`, variante quantizada Q4.
+- A biblioteca tenta WebGPU quando disponível e usa WASM/CPU como alternativa.
+- O modelo só é carregado quando o administrador clica em ativar.
+- O primeiro download é de aproximadamente 500 MB; o navegador pode armazenar os arquivos em cache.
+- Os prompts e os dados de produto são processados no dispositivo. A biblioteca e o modelo são baixados de CDN/Hugging Face, mas o conteúdo do usuário não é enviado a um provedor remoto.
+- A primeira versão gera descrições, títulos, legendas, roteiros curtos e ideias de campanha. Não gera mídia, não salva automaticamente no catálogo e não publica.
 
-- Hospedagem estática no GitHub Pages.
-- Aplicação principal em `painel.html`.
-- Supabase Auth para autenticação.
-- Projeto Supabase: `hsqsihwfglgewqpcezye`, região `sa-east-1`.
-- Catálogo em `public."Products"`, protegido por RLS.
-- Preferências em `public.site_settings`.
-- Bucket privado `pageforge-appearance`, com limite de 50 MB e políticas restritas ao UID administrador.
-- A interface usa apenas a chave publishable no navegador. Chaves secret/service_role nunca devem ir para o repositório ou frontend.
-- Não há Edge Functions implantadas neste momento.
+## Segurança e privacidade
 
-## Escopo planejado para a IA
+- O Estúdio IA só usa os produtos disponibilizados pela função local `window.kairvexiaAIContext`, que retorna dados apenas quando o UID atual corresponde ao administrador autorizado.
+- Não há chaves de provedor de IA no frontend, no Supabase ou no GitHub.
+- Não enviar tokens, senhas ou dados sensíveis aos prompts.
+- O modelo pode gerar informações incorretas. O usuário deve revisar preço, estoque, características e qualquer alegação antes de publicar.
+- Não usar resultados gerados para executar ações automaticamente sem confirmação explícita.
 
-1. Assistente de texto: títulos, descrições, legendas, chamadas e variações de anúncios a partir de um produto selecionado.
-2. Preparação de criativos: instruções e geração de imagens; vídeo somente quando o provedor escolhido oferecer esse recurso e o custo for conhecido.
-3. Fluxo ligado ao catálogo: selecionar produto, escolher formato/canal, revisar resultado e só então salvar ou exportar.
-4. Histórico de solicitações e arquivos gerados, com estado de processamento e mensagens de erro claras.
-5. Limites de uso e estimativa de custo antes de operações pagas.
+## Bibliotecas e referências abertas
 
-## Arquitetura obrigatória
+- Transformers.js: https://github.com/huggingface/transformers.js (Apache-2.0).
+- Qwen2.5-0.5B-Instruct ONNX: https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct.
+- WebLLM: https://github.com/mlc-ai/web-llm (alternativa futura, WebGPU; não foi adicionada por exigir avaliação de compatibilidade e memória por dispositivo).
 
-- Chamadas a provedores de IA devem passar por Supabase Edge Functions ou outro backend protegido.
-- Credenciais de provedores ficam em secrets do ambiente de backend; nunca em HTML, JavaScript público, GitHub Pages ou tabelas legíveis pelo cliente.
-- Cada função deve exigir sessão válida, validar o usuário no servidor e limitar tamanho/tipo dos dados recebidos.
-- Não confiar em UID, preço, permissões ou metadados enviados pelo navegador sem validação.
-- Aplicar limites de requisição, tamanho, custo e concorrência.
-- Persistir estados de tarefas e tratar timeout, repetição segura e falhas do provedor.
-- Arquivos gerados ficam em bucket privado; usar URLs assinadas com validade curta para visualização.
-- RLS deve restringir histórico e arquivos ao proprietário autorizado. A aplicação atual é de administrador único; não habilitar multiusuário sem decisão explícita.
-- Nunca registrar senhas, tokens, chaves ou conteúdo privado desnecessário nos logs.
+## Limitações da versão gratuita
 
-## Modelo de dados a avaliar na implementação
+- Modelo pequeno: qualidade e consistência inferiores a modelos grandes hospedados.
+- Download inicial pesado e inferência dependente da memória, GPU, CPU e navegador.
+- Alguns dispositivos não suportarão WebGPU; fallback WASM pode ser muito lento.
+- Geração de imagem/vídeo não incluída.
+- Não existe histórico persistente de conversas nem armazenamento de resultados no Supabase.
+- A disponibilidade de CDN e do repositório do modelo depende de conexão externa.
 
-Não criar estas tabelas antes de definir o fluxo e o provedor. São entidades candidatas:
+## Próximas melhorias possíveis sem custo fixo
 
-- `ai_jobs`: tipo de tarefa, estado, produto de origem, parâmetros não sensíveis, identificador externo, erro sanitizado, custo estimado/real e timestamps.
-- `ai_assets`: tarefa de origem, caminho privado no Storage, MIME type, tamanho, dimensões/duração e metadados de geração.
-- `ai_usage`: consumo agregado por período e tipo de operação, sem armazenar segredos.
+1. Testar em desktop e no celular do administrador; medir memória, velocidade e qualidade em português.
+2. Adicionar histórico local opcional e botão para apagar.
+3. Adicionar botão para preencher formulário de produto com conteúdo gerado, sempre mediante confirmação.
+4. Avaliar modelo multilíngue maior apenas se o dispositivo suportar.
+5. Criar adaptador opcional para provedor remoto com limite de gasto e secrets no backend, somente após aprovação do orçamento.
+6. Avaliar geração de imagens local ou serviços gratuitos disponíveis no momento, sem prometer cotas permanentes.
 
-As políticas, índices, retenção e relacionamentos deverão ser definidos junto com as funções de backend, e não apenas pela interface.
+## Critérios de validação
 
-## Decisões ainda necessárias na etapa de IA
-
-- Provedor/modelo para texto e imagem.
-- Se vídeo será gerado por IA ou apenas roteirizado inicialmente.
-- Orçamento máximo mensal e limite por geração.
-- Formatos e dimensões prioritários.
-- Quais ações exigem confirmação manual.
-- Se a primeira versão será apenas para uso próprio (padrão atual).
-
-## Critérios de conclusão da etapa de IA
-
-- Segredos exclusivamente no backend.
-- Funções protegidas por autenticação e autorização.
-- Testes de entradas inválidas, usuário não autorizado, limite de uso e falha do provedor.
-- Custos e limites visíveis antes da geração.
-- Histórico consistente, arquivos privados e opção de excluir resultados.
-- Nenhuma publicação automática sem autorização explícita.
+- Login como administrador e bloqueio de qualquer outra conta.
+- Carregamento do modelo por ação explícita.
+- Geração sem produto e com produto selecionado.
+- Geração em todos os formatos disponíveis.
+- Falha tratada para navegador incompatível, rede indisponível e falta de memória.
+- Conferir que não há requisições enviando prompts ou dados do produto a APIs externas.
+- Verificar uso em celular e desktop e manter o painel principal funcional.
