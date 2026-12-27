@@ -489,7 +489,7 @@ const appearanceDefaults={animatedBackground:true,backgroundStyle:'space',textCo
 let appearance={...appearanceDefaults,tabColors:{}};
 const $=id=>document.getElementById(id);
 function loadAppearance(){
-  try{const raw=localStorage.getItem('nexoraStudioAppearance')||localStorage.getItem('pageforgeAppearance')||'{}';const saved=JSON.parse(raw);appearance={...appearanceDefaults,...saved,tabColors:saved.tabColors||{}};if(!localStorage.getItem('nexoraStudioAppearance')&&raw!=='{}')localStorage.setItem('nexoraStudioAppearance',raw);}catch(e){appearance={...appearanceDefaults,tabColors:{}};}
+  try{const raw=localStorage.getItem('kairvexiaStudioAppearance')||localStorage.getItem('nexoraStudioAppearance')||localStorage.getItem('pageforgeAppearance')||'{}';const saved=JSON.parse(raw);appearance={...appearanceDefaults,...saved,tabColors:saved.tabColors||{}};if(!localStorage.getItem('kairvexiaStudioAppearance')&&raw!=='{}')localStorage.setItem('kairvexiaStudioAppearance',raw);}catch(e){appearance={...appearanceDefaults,tabColors:{}};}
   applyAppearance();
   syncAppearanceControls();
 }
@@ -568,10 +568,10 @@ async function selectBackgroundFile(file,type){
   try{
     await saveBackgroundBlob(file);
     appearance.backgroundMediaType=type;
-    localStorage.setItem('nexoraStudioAppearance',JSON.stringify(appearance));
+    localStorage.setItem('kairvexiaStudioAppearance',JSON.stringify(appearance));
     showBackgroundBlob(file,type);
-    if(window.nexoraUploadBackground){
-      const result=await window.nexoraUploadBackground(file,type);
+    if(window.kairvexiaUploadBackground){
+      const result=await window.kairvexiaUploadBackground(file,type);
       $('cloudSettingsStatus').textContent=result.ok?'Fundo enviado e sincronizado com a nuvem.':'Fundo salvo apenas neste dispositivo: '+result.error;
     }
   }catch(e){alert('Não foi possível salvar esse arquivo neste navegador. Tente uma imagem ou vídeo menor.');}
@@ -635,10 +635,10 @@ function readControls(){
 }
 async function saveAppearance(){
   readControls();
-  try{localStorage.setItem('nexoraStudioAppearance',JSON.stringify(appearance));}catch(e){}
+  try{localStorage.setItem('kairvexiaStudioAppearance',JSON.stringify(appearance));}catch(e){}
   applyAppearance();
-  if(window.nexoraSaveCloudAppearance){
-    const result=await window.nexoraSaveCloudAppearance();
+  if(window.kairvexiaSaveCloudAppearance){
+    const result=await window.kairvexiaSaveCloudAppearance();
     $('cloudSettingsStatus').textContent=result.ok?'Aparência salva e sincronizada com a nuvem.':'Salva neste dispositivo; falha na nuvem: '+result.error;
   }
   closeSettings();
@@ -673,10 +673,10 @@ $('removeBackgroundMedia').addEventListener('click',async()=>{
   try{await deleteBackgroundBlob();}catch(e){}
   appearance.backgroundMediaType='';
   appearance.backgroundPath='';
-  try{localStorage.setItem('nexoraStudioAppearance',JSON.stringify(appearance));}catch(e){}
+  try{localStorage.setItem('kairvexiaStudioAppearance',JSON.stringify(appearance));}catch(e){}
   showBackgroundBlob(null,'');
-  if(window.nexoraRemoveCloudBackground){
-    const result=await window.nexoraRemoveCloudBackground();
+  if(window.kairvexiaRemoveCloudBackground){
+    const result=await window.kairvexiaRemoveCloudBackground();
     $('cloudSettingsStatus').textContent=result.ok?'Fundo removido da nuvem.':'Não foi possível remover o fundo da nuvem: '+result.error;
   }
 });
@@ -685,13 +685,13 @@ $('settingsOverlay').addEventListener('click',event=>{if(event.target===$('setti
 $('tabPicker').addEventListener('change',updateTabColorControl);
 $('saveSettings').addEventListener('click',saveAppearance);
 $('resetSettings').addEventListener('click',async()=>{
-  if(window.nexoraRemoveCloudBackground) await window.nexoraRemoveCloudBackground();
+  if(window.kairvexiaRemoveCloudBackground) await window.kairvexiaRemoveCloudBackground();
   try{await deleteBackgroundBlob();}catch(e){}
   appearance={...appearanceDefaults,tabColors:{}};
-  try{localStorage.removeItem('nexoraStudioAppearance');}catch(e){}
+  try{localStorage.removeItem('kairvexiaStudioAppearance');}catch(e){}
   applyAppearance();syncAppearanceControls();
-  if(window.nexoraSaveCloudAppearance){
-    const result=await window.nexoraSaveCloudAppearance();
+  if(window.kairvexiaSaveCloudAppearance){
+    const result=await window.kairvexiaSaveCloudAppearance();
     $('cloudSettingsStatus').textContent=result.ok?'Padrões restaurados e sincronizados.':'Padrões restaurados localmente; falha na nuvem: '+result.error;
   }
   showBackgroundBlob(null,'');
@@ -727,7 +727,7 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
     if(error){byId("cloudSettingsStatus").textContent="Não foi possível carregar as configurações da nuvem: "+error.message;return;}
     if(!data?.settings)return;
     appearance={...appearanceDefaults,...data.settings,tabColors:data.settings.tabColors||{}};
-    try{localStorage.setItem("nexoraStudioAppearance",JSON.stringify(appearance));}catch(e){}
+    try{localStorage.setItem("kairvexiaStudioAppearance",JSON.stringify(appearance));}catch(e){}
     applyAppearance();syncAppearanceControls();
     if(appearance.backgroundPath){
       const {data:signed,error:signedError}=await db.storage.from(APPEARANCE_BUCKET).createSignedUrl(appearance.backgroundPath,3600);
@@ -752,7 +752,7 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
     const saved=await saveCloudAppearance();
     if(!saved.ok){await db.storage.from(APPEARANCE_BUCKET).remove([path]);appearance.backgroundPath=oldPath||"";return saved;}
     if(oldPath)await db.storage.from(APPEARANCE_BUCKET).remove([oldPath]);
-    try{localStorage.setItem("nexoraStudioAppearance",JSON.stringify(appearance));}catch(e){}
+    try{localStorage.setItem("kairvexiaStudioAppearance",JSON.stringify(appearance));}catch(e){}
     return {ok:true};
   }
   async function removeCloudBackground(){
@@ -764,10 +764,10 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
     if(oldPath){const {error}=await db.storage.from(APPEARANCE_BUCKET).remove([oldPath]);if(error)return {ok:false,error:error.message};}
     return {ok:true};
   }
-  window.nexoraSaveCloudAppearance=saveCloudAppearance;
-  window.nexoraLoadCloudAppearance=loadCloudAppearance;
-  window.nexoraUploadBackground=uploadCloudBackground;
-  window.nexoraRemoveCloudBackground=removeCloudBackground;
+  window.kairvexiaSaveCloudAppearance=saveCloudAppearance;
+  window.kairvexiaLoadCloudAppearance=loadCloudAppearance;
+  window.kairvexiaUploadBackground=uploadCloudBackground;
+  window.kairvexiaRemoveCloudBackground=removeCloudBackground;
 
   const byId = id => document.getElementById(id);
   let currentUser = null;
@@ -802,7 +802,7 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
     }
     currentUser=user;
     setConnected(!!user);
-    if(user){ await loadProducts(); if(window.nexoraLoadCloudAppearance) await window.nexoraLoadCloudAppearance(); }
+    if(user){ await loadProducts(); if(window.kairvexiaLoadCloudAppearance) await window.kairvexiaLoadCloudAppearance(); }
   }
   async function loadProducts(){
     if(!currentUser)return;
