@@ -711,7 +711,7 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
 (() => {
   const SUPABASE_URL = "https://hsqsihwfglgewqpcezye.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_WyH51uYRx-M0AKexAYNTPg_S-goVLlx";
-  const ADMIN_EMAIL = "godnews021@gmail.com";
+  const ADMIN_USER_ID = "4961ad76-9ec3-4593-a74a-a5d1b813eae3";
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   const APPEARANCE_BUCKET = "pageforge-appearance";
   async function saveCloudAppearance(){
@@ -792,11 +792,11 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
     byId("authGate").hidden=connected;
     byId("connectionStatus").textContent=connected?"● Supabase conectado":"● Desconectado";
     byId("accountStatus").style.display=connected?"inline-flex":"none";
-    byId("accountStatus").textContent=connected?currentUser.email:"";
+    byId("accountStatus").textContent=connected?"Administrador autorizado":"";
   }
   async function handleSession(session){
     const user=session?.user||null;
-    if(user && (user.email||"").toLowerCase()!==ADMIN_EMAIL){
+    if(user && user.id!==ADMIN_USER_ID){
       await db.auth.signOut();
       currentUser=null;setConnected(false);
       message("authMessage","Esta conta não tem autorização para acessar o painel.",true);
