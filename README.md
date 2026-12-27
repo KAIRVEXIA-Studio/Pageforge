@@ -51,6 +51,16 @@ As áreas futuras são identificadas como não conectadas ou planejadas. Os indi
 - O painel está configurado para um único administrador autorizado.
 - Faça backup antes de mudanças estruturais no banco e mantenha autenticação multifator ativada nas contas quando possível.
 
+## Revisão técnica desta etapa
+
+- Consulta do catálogo solicita somente as colunas utilizadas pela interface e filtra pelo usuário autenticado.
+- Inicialização da sessão centralizada em um único listener do Supabase, evitando a consulta duplicada causada pela combinação de listener e getSession.
+- Encerramento de sessão com tratamento de falhas e bloqueio temporário do botão durante a operação.
+- Arquivos de fundo limitados a 50 MB no navegador; vídeos continuam limitados a 10 segundos.
+- Mídia recuperada do Storage também é persistida no IndexedDB local para continuar disponível após recarregar a página.
+- Menu móvel usa atualização de texto, sem inserir HTML dinâmico.
+- Formulários e cartões mantêm inserção de conteúdo textual por textContent.
+
 ## Verificação
 
 O código e a configuração do banco foram revisados pelo conector do GitHub e pelas ferramentas do Supabase. O teste final de login e operações reais de cadastro/edição/exclusão ainda precisa ser feito no navegador com a sessão administrativa, pois essa sessão não é compartilhada com o assistente.
