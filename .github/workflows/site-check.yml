@@ -21,3 +21,5 @@ jobs:
           python-version: "3.x"
       - name: Validate site structure and safety rules
         run: python scripts/check_site.py
+      - name: Validate AI module JavaScript syntax
+        run: node --check ai.js
