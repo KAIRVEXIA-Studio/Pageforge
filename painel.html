@@ -317,8 +317,8 @@ body:not(.authenticated) .layout,body:not(.authenticated) .settings-overlay{disp
     <div class="heading"><h1>Visão geral</h1><p>Seu centro de controle para produtos, lojas e divulgação. As integrações serão ativadas por etapas.</p></div>
     <div class="grid">
       <div class="metric"><small>Produtos cadastrados</small><strong>—</strong><div class="hint">Aguardando conexão com a base de produtos</div></div>
-      <div class="metric"><small>Plataformas conectadas</small><strong>0</strong><div class="hint">Nenhuma integração ativada ainda</div></div>
-      <div class="metric"><small>Campanhas ativas</small><strong>0</strong><div class="hint">As campanhas aparecerão aqui</div></div>
+      <div class="metric"><small>Plataformas conectadas</small><strong>0</strong><div class="hint">Conexões oficiais ainda não configuradas</div></div>
+      <div class="metric"><small>Campanhas ativas</small><strong>0</strong><div class="hint">Módulo de campanhas ainda não ativado</div></div>
     </div>
     <div class="panel"><h2>Áreas do Kairvexia Studio</h2><p class="sub">Cada área terá uma função específica. Primeiro montamos a estrutura; depois conectamos os serviços reais.</p>
       <div class="modules">
@@ -328,7 +328,7 @@ body:not(.authenticated) .layout,body:not(.authenticated) .settings-overlay{disp
         <div class="module"><div class="bigico">✦</div><div><h3>Estúdio IA</h3><p>Crie ideias de anúncios, imagens, vídeos e textos promocionais.</p><span class="tag">IA futura</span></div></div>
       </div>
     </div>
-    <div class="notice">O catálogo de produtos e as preferências visuais já estão conectados ao Supabase. As integrações diretas com lojas, automações, campanhas e recursos de IA ainda serão implementadas em etapas próprias.</div>
+    <div class="notice">Disponível: catálogo de produtos com cadastro, edição e exclusão; preferências visuais sincronizadas com o Supabase. Ainda não disponível: APIs oficiais das lojas, automações, campanhas, relatórios de vendas e ferramentas de IA. Nenhuma dessas integrações é simulada como ativa.</div>
   </section>
 
 
@@ -814,7 +814,7 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
   async function loadProducts(){
     if(!currentUser)return;
     message("productMessage","Atualizando catálogo...");
-    const {data,error}=await db.from("Products").select("*").order("name",{ascending:true});
+    const {data,error}=await db.from("Products").select("*").eq("user_id",currentUser.id).order("name",{ascending:true});
     if(error){
       message("productMessage","Erro ao carregar produtos: "+error.message,true);
       return;
@@ -895,30 +895,47 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
     };
     if(!payload.name){message("productMessage","Informe o nome do produto.",true);return;}
     const button=byId("saveProductButton");button.disabled=true;button.textContent="Salvando...";
-    const result=editingId
-      ? await db.from("Products").update(payload).eq("id",editingId).eq("user_id",currentUser.id).select().single()
-      : await db.from("Products").insert(payload).select().single();
-    button.disabled=false;
-    if(result.error){message("productMessage","Não foi possível salvar: "+result.error.message,true);button.textContent=editingId?"Salvar alterações":"Salvar produto";return;}
-    resetProductForm();
-    await loadProducts();
-    message("productMessage","Produto salvo com sucesso.");
+    const wasEditing=!!editingId;
+    try{
+      const result=wasEditing
+        ? await db.from("Products").update(payload).eq("id",editingId).eq("user_id",currentUser.id).select().single()
+        : await db.from("Products").insert(payload).select().single();
+      if(result.error){message("productMessage","Não foi possível salvar: "+result.error.message,true);return;}
+      resetProductForm();
+      await loadProducts();
+      message("productMessage",wasEditing?"Alterações salvas com sucesso.":"Produto cadastrado com sucesso.");
+    }catch(error){
+      message("productMessage","Falha inesperada ao salvar: "+(error?.message||"verifique sua conexão."),true);
+    }finally{
+      button.disabled=false;
+      button.textContent=editingId?"Salvar alterações":"Salvar produto";
+    }
   }
   async function deleteProduct(id){
     const item=products.find(p=>p.id===id);
     if(!item||!confirm('Excluir "'+(item.name||"este produto")+'"? Esta ação não pode ser desfeita.'))return;
-    const {error}=await db.from("Products").delete().eq("id",id).eq("user_id",currentUser.id);
-    if(error){message("productMessage","Erro ao excluir: "+error.message,true);return;}
-    await loadProducts();message("productMessage","Produto excluído.");
+    if(!currentUser){message("productMessage","Faça login novamente.",true);return;}
+    try{
+      const {error}=await db.from("Products").delete().eq("id",id).eq("user_id",currentUser.id);
+      if(error){message("productMessage","Erro ao excluir: "+error.message,true);return;}
+      await loadProducts();message("productMessage","Produto excluído.");
+    }catch(error){
+      message("productMessage","Falha inesperada ao excluir: "+(error?.message||"verifique sua conexão."),true);
+    }
   }
   byId("loginForm").addEventListener("submit",async event=>{
     event.preventDefault();
     const button=byId("loginButton");button.disabled=true;button.textContent="Entrando...";
     message("authMessage","");
-    const {data,error}=await db.auth.signInWithPassword({email:byId("loginEmail").value.trim(),password:byId("loginPassword").value});
-    button.disabled=false;button.textContent="Entrar no painel";
-    if(error){message("authMessage","Não foi possível entrar: "+error.message,true);return;}
-    await handleSession(data.session);
+    try{
+      const {data,error}=await db.auth.signInWithPassword({email:byId("loginEmail").value.trim(),password:byId("loginPassword").value});
+      if(error){message("authMessage","Não foi possível entrar: "+error.message,true);return;}
+      await handleSession(data.session);
+    }catch(error){
+      message("authMessage","Falha de conexão ao entrar: "+(error?.message||"tente novamente."),true);
+    }finally{
+      button.disabled=false;button.textContent="Entrar no painel";
+    }
   });
   byId("logoutButton").addEventListener("click",async()=>{
     await db.auth.signOut();currentUser=null;products=[];setConnected(false);
