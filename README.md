@@ -59,7 +59,7 @@ Bucket:
 
 - O frontend usa somente a chave publishable do Supabase.
 - Nenhuma chave de provedor de IA foi adicionada ao site ou ao repositório.
-- O Estúdio IA só recebe os produtos expostos por uma função local que verifica a sessão e o UID administrativo.
+- O Estúdio IA está disponível para qualquer conta autenticada e recebe somente os produtos carregados para o UID daquela sessão; o isolamento real é garantido pelas políticas RLS.
 - Nenhum conteúdo é enviado a uma API remota de IA pela implementação atual; a biblioteca e os pesos do modelo são baixados de CDNs/Hugging Face.
 - Nunca inserir `service_role` ou chaves `sb_secret_` no repositório ou em código executado no navegador.
 - O catálogo usa políticas RLS vinculadas a `auth.uid()`.
