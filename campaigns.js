@@ -121,14 +121,26 @@ function renderCampaigns(){
   });
 }
 function saveCampaign(){
-  const p=selectedProduct(),pkg=readPackage();if(!p){alert("Selecione um produto.");return;}
-  const item={id:crypto.randomUUID?.()||String(Date.now()),...state.package, ...pkg,productName:p.name,productId:p.id,channel:$c("contentChannel").value,date:"",status:"draft"};
-  const date=prompt("Data planejada (AAAA-MM-DD). Deixe vazio para salvar como rascunho:","");
-  if(date&&!/^\d{4}-\d{2}-\d{2}$/.test(date)){alert("Use o formato AAAA-MM-DD.");return;}
-  item.date=date||"";
+  const p=selectedProduct(),pkg=readPackage();
+  if(!state.package){alert("Gere um pacote de conteúdo antes de salvar.");return;}
+  if(!p){alert("Selecione um produto.");return;}
+  if(String(p.id)!==String(state.package.productId)){
+    alert("O produto selecionado mudou. Gere novamente o conteúdo para evitar salvar uma campanha com dados misturados.");
+    return;
+  }
+  const date=$c("contentCampaignDate").value;
+  if(date){
+    const parsed=new Date(date+"T12:00:00");
+    if(Number.isNaN(parsed.getTime())||parsed.toISOString().slice(0,10)!==date){
+      alert("A data planejada é inválida.");
+      return;
+    }
+  }
+  const item={id:crypto.randomUUID?.()||String(Date.now()),...state.package,...pkg,productName:p.name,productId:p.id,channel:$c("contentChannel").value,date,status:"draft"};
   state.campaigns.unshift(item);
-  if(persistCampaigns())$c("contentStatus").textContent="Campanha salva neste dispositivo. A publicação continua manual.";
+  if(persistCampaigns())$c("contentStatus").textContent="Campanha salva neste dispositivo. A data é um planejamento, não um agendamento automático de publicação.";
 }
+
 function initCampaignStudio(){
   if(!$c("generateContent"))return;
   $c("generateContent").addEventListener("click",async()=>{
