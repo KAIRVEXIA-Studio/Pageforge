@@ -563,6 +563,7 @@ body:not(.authenticated) .layout,body:not(.authenticated) .settings-overlay{disp
         <label>Preço por venda (R$)<input id="reportPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ex.: 129.90"></label>
         <label>Comissão (%)<input id="reportRate" type="number" min="0" max="100" step="0.1" value="10" inputmode="decimal"></label>
         <label>Vendas estimadas no período<input id="reportSales" type="number" min="0" step="1" value="10" inputmode="numeric"></label>
+        <label>Período da estimativa<select id="reportPeriod"><option value="7">7 dias</option><option value="30" selected>30 dias</option><option value="90">90 dias</option></select></label>
         <label>Meta de comissão (R$)<input id="reportTarget" type="number" min="0" step="0.01" value="1000" inputmode="decimal"></label>
         <div class="actions report-wide"><button class="action" id="calculateCommission" type="button">Calcular estimativa</button><button class="action secondary" id="saveReportScenario" type="button">Salvar cenário</button><button class="action secondary" id="exportReportScenarios" type="button">Exportar CSV</button></div>
       </div>
