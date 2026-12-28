@@ -106,7 +106,7 @@ def main():
         fail("Missing required file: images.js")
         return 1
     image_source = image_script.read_text(encoding="utf-8")
-    for required in ("@huggingface/diffusers@0.0.1-preview.2", "prism-ml/bonsai-image-ternary-4B-mlx-2bit", "checkAvailability", "pipeline.dispose()"):
+    for required in ("@huggingface/diffusers@0.0.1-preview.2", "prism-ml/bonsai-image-ternary-4B-mlx-2bit", "checkAvailability", "pipeline.dispose()", "A geração de imagens ainda não foi validada no Android"):
         if required not in image_source:
             fail(f"images.js: missing required image-generation configuration: {required}")
             return 1
@@ -116,7 +116,7 @@ def main():
     if re.search(r"service_role|sb_secret_|sk-[A-Za-z0-9]{20,}", ai_source, re.IGNORECASE):
         fail("A provider or Supabase secret key pattern was found in ai.js.")
         return 1
-    results = [check_html(path) for path in HTML_FILES]
+    for script_name in ("ai.js", "images.js", "pwa.js", "sw.js"):\n        script_path = ROOT / script_name\n        if not script_path.is_file():\n            fail(f"Missing required JavaScript file: {script_name}")\n            return 1\n    results = [check_html(path) for path in HTML_FILES]
     if all(results):
         print("PASS: static site checks completed.")
         return 0
