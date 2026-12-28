@@ -1,0 +1,17 @@
+{
+  "name": "kairvexia-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Kairvexia Studio Android wrapper and web application",
+  "scripts": {
+    "prepare:native": "node scripts/prepare-native.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/core": "9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1"
+  }
+}
