@@ -36,6 +36,7 @@ Painel privado para organizar produtos e links de afiliados, com a primeira ferr
 - Importação e exportação do catálogo em CSV: backup dos produtos, prévia de até 100 registros, validação de URLs e campos, detecção de duplicados e gravação em lote na conta autenticada.
 - Busca por nome, categoria, descrição ou link, filtro por plataforma e ordenação por nome, preço ou vendas no catálogo.
 - Ação de copiar link de afiliado diretamente nos cartões de produto.
+- Gerador de QR Code por produto: prévia no painel, cópia do link e download da imagem PNG; a biblioteca é carregada sob demanda e o QR é gerado no navegador.
 
 ## IA local — gratuita
 
