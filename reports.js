@@ -43,16 +43,18 @@ function readReportInputs(){
   const rate=Number($r("reportRate").value);
   const sales=Number($r("reportSales").value);
   const target=Number($r("reportTarget").value);
+  const periodDays=Number($r("reportPeriod").value);
   if(!name)throw new Error("Informe o nome da oferta ou escolha um produto.");
   if(!Number.isFinite(price)||price<=0)throw new Error("Informe um preço por venda maior que zero.");
   if(!Number.isFinite(rate)||rate<0||rate>100)throw new Error("A comissão deve ficar entre 0% e 100%.");
   if(!Number.isInteger(sales)||sales<0)throw new Error("Informe uma quantidade inteira de vendas, igual ou maior que zero.");
   if(!Number.isFinite(target)||target<0)throw new Error("A meta deve ser zero ou maior.");
+  if(![7,30,90].includes(periodDays))throw new Error("Escolha um período válido.");
   const perSale=price*(rate/100);
   return {
     productId:$r("reportProduct").value||null,
     productName:name,
-    price,rate,sales,target,
+    price,rate,sales,target,periodDays,
     commissionPerSale:perSale,
     totalCommission:perSale*sales,
     grossRevenue:price*sales,
@@ -112,7 +114,7 @@ function renderReportScenarios(){
     const chip=document.createElement("span");chip.className="campaign-chip";chip.textContent=item.rate+"% de comissão";
     head.append(title,chip);
     const details=document.createElement("p");
-    details.textContent=currency(item.price)+" por venda • "+item.sales+" vendas estimadas • Comissão projetada: "+currency(item.totalCommission);
+    details.textContent=currency(item.price)+" por venda • "+item.sales+" vendas em "+item.periodDays+" dias • Comissão projetada: "+currency(item.totalCommission);
     const actions=document.createElement("div");actions.className="campaign-card-actions";
     const load=document.createElement("button");load.textContent="Carregar";load.addEventListener("click",()=>{
       $r("reportProduct").value=item.productId||"";
@@ -143,7 +145,7 @@ function csvCell(value){
 function exportReportScenarios(){
   if(!reportState.scenarios.length){$r("reportStatus").textContent="Salve pelo menos um cenário antes de exportar.";return;}
   const rows=[
-    ["Produto","Preço por venda","Comissão (%)","Vendas estimadas","Comissão por venda","Comissão projetada","Faturamento bruto estimado","Meta de comissão","Vendas para meta","Criado em"],
+    ["Produto","Preço por venda","Comissão (%)","Vendas estimadas","Período (dias)","Comissão por venda","Comissão projetada","Faturamento bruto estimado","Meta de comissão","Vendas para meta","Criado em"],
     ...reportState.scenarios.map(item=>[
       item.productName,item.price,item.rate,item.sales,item.commissionPerSale,item.totalCommission,
       item.grossRevenue,item.target,item.salesForTarget??"N/A",item.createdAt
@@ -165,7 +167,7 @@ function initReports(){
     }
     calculateReport();
   });
-  for(const id of ["reportProductName","reportPrice","reportRate","reportSales","reportTarget"]){
+  for(const id of ["reportProductName","reportPrice","reportRate","reportSales","reportTarget","reportPeriod"]){
     $r(id).addEventListener("input",calculateReport);
   }
   $r("calculateCommission").addEventListener("click",calculateReport);
