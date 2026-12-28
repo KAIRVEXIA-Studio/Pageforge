@@ -606,7 +606,7 @@ body:not(.authenticated) .layout,body:not(.authenticated) .settings-overlay{disp
 <div class="settings-overlay" id="settingsOverlay" aria-hidden="true">
   <aside class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
     <div class="settings-head"><h2 id="settingsTitle">Personalizar Kairvexia Studio</h2><button class="settings-close" id="closeSettings" type="button" aria-label="Fechar">×</button></div>
-    <p class="settings-intro">Ajuste a aparência do painel. Suas escolhas serão sincronizadas com sua conta e estarão disponíveis em outros dispositivos.</p><p class="settings-intro" id="cloudSettingsStatus" role="status">Configurações sincronizadas após entrar.</p>
+    <p class="settings-intro">Ajuste a aparência do painel. A conta administradora sincroniza as preferências e mídias na nuvem; nas demais contas, elas ficam salvas neste dispositivo.</p><p class="settings-intro" id="cloudSettingsStatus" role="status">Configurações sincronizadas após entrar.</p>
     <div class="settings-group">
       <h3>Fundo e ambiente</h3>
       <div class="setting-row"><div><label for="animatedBackground">Fundo animado</label><small>Partículas e luzes roxas e azuis</small></div><input id="animatedBackground" type="checkbox" checked></div>
@@ -731,9 +731,11 @@ async function selectBackgroundFile(file,type){
     appearance.backgroundMediaType=type;
     localStorage.setItem('kairvexiaStudioAppearance',JSON.stringify(appearance));
     showBackgroundBlob(file,type);
-    if(window.kairvexiaUploadBackground){
+    if(window.kairvexiaUploadBackground&&window.kairvexiaCanSyncAppearance?.()){
       const result=await window.kairvexiaUploadBackground(file,type);
       $('cloudSettingsStatus').textContent=result.ok?'Fundo enviado e sincronizado com a nuvem.':'Fundo salvo apenas neste dispositivo: '+result.error;
+    }else{
+      $('cloudSettingsStatus').textContent='Fundo salvo apenas neste dispositivo. A sincronização na nuvem está disponível para a conta administradora.';
     }
   }catch(e){alert('Não foi possível salvar esse arquivo neste navegador. Tente uma imagem ou vídeo menor.');}
 }
@@ -798,10 +800,12 @@ async function saveAppearance(){
   readControls();
   try{localStorage.setItem('kairvexiaStudioAppearance',JSON.stringify(appearance));}catch(e){}
   applyAppearance();
-  if(window.kairvexiaSaveCloudAppearance){
+  if(window.kairvexiaSaveCloudAppearance&&window.kairvexiaCanSyncAppearance?.()){
     const result=await window.kairvexiaSaveCloudAppearance();
     $('cloudSettingsStatus').textContent=result.ok?'Aparência salva e sincronizada com a nuvem.':'Salva neste dispositivo; falha na nuvem: '+result.error;
     if(!result.ok)return;
+  }else{
+    $('cloudSettingsStatus').textContent='Aparência salva neste dispositivo. A sincronização entre dispositivos está disponível apenas para a conta administradora.';
   }
   closeSettings();
 }
@@ -832,7 +836,7 @@ $('chooseBackgroundVideo').addEventListener('click',()=>$('backgroundVideoFile')
 $('backgroundImageFile').addEventListener('change',event=>selectBackgroundFile(event.target.files[0],'image'));
 $('backgroundVideoFile').addEventListener('change',event=>selectBackgroundFile(event.target.files[0],'video'));
 $('removeBackgroundMedia').addEventListener('click',async()=>{
-  if(window.kairvexiaRemoveCloudBackground){
+  if(window.kairvexiaRemoveCloudBackground&&window.kairvexiaCanSyncAppearance?.()){
     const result=await window.kairvexiaRemoveCloudBackground();
     $('cloudSettingsStatus').textContent=result.ok?'Fundo removido da nuvem.':'Não foi possível remover o fundo da nuvem: '+result.error;
     if(!result.ok)return;
@@ -936,6 +940,7 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
   window.kairvexiaLoadCloudAppearance=loadCloudAppearance;
   window.kairvexiaUploadBackground=uploadCloudBackground;
   window.kairvexiaRemoveCloudBackground=removeCloudBackground;
+  window.kairvexiaCanSyncAppearance=()=>!!currentUser&&currentUser.id===ADMIN_USER_ID;
 
   const byId = id => document.getElementById(id);
   let currentUser = null;
