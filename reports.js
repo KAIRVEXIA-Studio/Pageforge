@@ -172,10 +172,10 @@ function initReports(){
   $r("saveReportScenario").addEventListener("click",saveReportScenario);
   $r("exportReportScenarios").addEventListener("click",exportReportScenarios);
   document.querySelector('[data-section="relatorios"]')?.addEventListener("click",()=>{
-    reportProducts();loadReportScenarios();calculateReport();
+    reportProducts();loadReportScenarios();
   });
   $r("reportProduct").addEventListener("focus",reportProducts);
   loadReportScenarios();
-  calculateReport();
+  renderCalculation({commissionPerSale:0,totalCommission:0,grossRevenue:0,salesForTarget:0});
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initReports,{once:true});else initReports();
