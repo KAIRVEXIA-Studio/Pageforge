@@ -138,7 +138,7 @@ function initCampaignStudio(){
       return;
     }
     const button=$c("generateContent"),oldLabel=button.textContent;
-    if(!window.kairvexiaAIReady && !confirm("A IA de texto será carregada agora. No primeiro uso, o download pode ultrapassar 786 MB e exige internet e espaço livre. Continuar?"))return;
+    if(!window.kairvexiaTextModelLoaded?.() && !confirm("A IA de texto será carregada agora. No primeiro uso, o download pode ultrapassar 786 MB e exige internet e espaço livre. Continuar?"))return;
     button.disabled=true;button.textContent="✦ Preparando a IA...";
     $c("contentStatus").textContent="Carregando o modelo local e criando seu pacote. O primeiro uso pode demorar.";
     try{
