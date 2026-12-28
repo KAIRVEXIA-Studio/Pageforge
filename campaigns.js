@@ -150,7 +150,8 @@ function saveCampaign(){
       return;
     }
   }
-  const item={...(state.editingCampaignId?state.campaigns.find(x=>x.id===state.editingCampaignId):null),...state.package,...pkg,id:state.editingCampaignId||crypto.randomUUID?.()||String(Date.now()),productName:p.name,productId:p.id,channel:$c("contentChannel").value,date,status:"draft"};
+  const previous=state.editingCampaignId?state.campaigns.find(x=>x.id===state.editingCampaignId):null;
+  const item={...(previous||{}),...state.package,...pkg,id:state.editingCampaignId||crypto.randomUUID?.()||String(Date.now()),productName:p.name,productId:p.id,channel:$c("contentChannel").value,date,status:previous?.status||"draft"};
   if(state.editingCampaignId){
     const index=state.campaigns.findIndex(x=>x.id===state.editingCampaignId);
     if(index>=0)state.campaigns[index]=item;else state.campaigns.unshift(item);
