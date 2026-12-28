@@ -29,6 +29,9 @@ jobs:
           node scripts/test_campaign_parser.mjs
           node --check reports.js
           node --check catalog-tools.js
+          node --check qr.js
+          node --check scripts/test_qr.mjs
+          node scripts/test_qr.mjs
           node --check scripts/test_catalog_csv.mjs
           node scripts/test_catalog_csv.mjs
           node --check images.js
