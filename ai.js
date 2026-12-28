@@ -136,6 +136,32 @@ async function loadModel() {
   return loadingPromise;
 }
 
+// API interna compartilhada pela Central de Conteúdo: reutiliza o mesmo modelo local já carregado.
+window.kairvexiaGenerateMarketingText = async function(prompt, maxTokens = 420) {
+  if (typeof prompt !== "string" || !prompt.trim()) throw new Error("Escreva as instruções do conteúdo.");
+  const model = await loadModel();
+  const output = await model([
+    { role: "system", content: "Você é o redator de marketing do Kairvexia Studio. Escreva em português brasileiro, seja criativo e persuasivo sem enganar. Nunca invente características, preços, descontos, estoque, frete, avaliações ou promessas." },
+    { role: "user", content: prompt.trim() }
+  ], {
+    max_new_tokens: Math.max(120, Math.min(700, Number(maxTokens) || 420)),
+    do_sample: true,
+    temperature: 0.68,
+    top_p: 0.9,
+    repetition_penalty: 1.12
+  });
+  const generated = output?.[0]?.generated_text;
+  let result = "";
+  if (typeof generated === "string") result = generated;
+  else if (Array.isArray(generated)) {
+    const last = [...generated].reverse().find(message => message?.role === "assistant");
+    result = last?.content || "";
+  }
+  result = result.replace(/<\\|im_end\\|>|<\\|endoftext\\|>/g, "").replace(/^\\s*<think>[\\s\\S]*?<\\/think>\\s*/i, "").trim();
+  if (!result) throw new Error("O modelo não retornou conteúdo. Tente novamente.");
+  return result;
+};
+
 function buildPrompt() {
   const context = window.kairvexiaAIContext?.();
   if (!context?.authenticated) throw new Error("Entre na sua conta para usar o Estúdio IA.");
