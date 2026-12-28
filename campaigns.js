@@ -2,7 +2,7 @@
    Os rascunhos são armazenados localmente e separados pelo UID autenticado.
    Não publica em redes sociais nem envia dados para serviços externos. */
 const $c = id => document.getElementById(id);
-const state = { package: null, campaigns: [], generating: false };
+const state = { package: null, campaigns: [], generating: false, editingCampaignId: null };
 function userContext(){
   try { return window.kairvexiaAIContext?.() || null; } catch { return null; }
 }
@@ -115,6 +115,17 @@ function renderCampaigns(){
     const preview=document.createElement("p");preview.textContent=(item.caption||"").slice(0,220)+(item.caption?.length>220?"…":"");
     const actions=document.createElement("div");actions.className="campaign-card-actions";
     const status=document.createElement("button");status.textContent=item.status==="published"?"Marcar como rascunho":"Marcar como publicada";status.addEventListener("click",()=>{item.status=item.status==="published"?"draft":"published";persistCampaigns();});
+    const edit=document.createElement("button");edit.textContent="Editar";edit.addEventListener("click",()=>{
+      state.editingCampaignId=item.id;state.package={...item};
+      document.querySelector('[data-section="conteudo"]')?.click();
+      productOptions();$c("contentProduct").value=String(item.productId||"");
+      $c("contentChannel").value=item.channel||"Instagram";
+      $c("contentCaption").value=item.caption||"";$c("contentShort").value=item.short||"";
+      $c("contentVideo").value=item.video||"";$c("contentHashtags").value=item.hashtags||"";
+      $c("contentCampaignDate").value=item.date||"";
+      $c("contentOutputPanel").hidden=false;$c("saveContentCampaign").textContent="Salvar alterações";
+      $c("contentStatus").textContent="Editando campanha. Suas alterações ainda não foram salvas.";
+    });
     const copy=document.createElement("button");copy.textContent="Copiar texto";copy.addEventListener("click",async()=>{copy.textContent=await copyText(item.caption||"")?"Copiado!":"Falha ao copiar";});
     const remove=document.createElement("button");remove.textContent="Excluir";remove.addEventListener("click",()=>{if(confirm("Excluir esta campanha?")){state.campaigns=state.campaigns.filter(x=>x.id!==item.id);persistCampaigns();}});
     actions.append(status,copy,remove);card.append(head,meta,preview,actions);board.append(card);
@@ -136,8 +147,12 @@ function saveCampaign(){
       return;
     }
   }
-  const item={id:crypto.randomUUID?.()||String(Date.now()),...state.package,...pkg,productName:p.name,productId:p.id,channel:$c("contentChannel").value,date,status:"draft"};
-  state.campaigns.unshift(item);
+  const item={...(state.editingCampaignId?state.campaigns.find(x=>x.id===state.editingCampaignId):null),...state.package,...pkg,id:state.editingCampaignId||crypto.randomUUID?.()||String(Date.now()),productName:p.name,productId:p.id,channel:$c("contentChannel").value,date,status:state.editingCampaignId?(state.campaigns.find(x=>x.id===state.editingCampaignId)?.status||"draft"):"draft"};
+  if(state.editingCampaignId){
+    const index=state.campaigns.findIndex(x=>x.id===state.editingCampaignId);
+    if(index>=0)state.campaigns[index]=item;else state.campaigns.unshift(item);
+  }else state.campaigns.unshift(item);
+  state.editingCampaignId=null;$c("saveContentCampaign").textContent="Salvar como campanha";
   if(persistCampaigns())$c("contentStatus").textContent="Campanha salva neste dispositivo. A data é um planejamento, não um agendamento automático de publicação.";
 }
 
@@ -155,13 +170,13 @@ function initCampaignStudio(){
     $c("contentStatus").textContent="Carregando o modelo local e criando seu pacote. O primeiro uso pode demorar.";
     try{
       const raw=await window.kairvexiaGenerateMarketingText(buildPackagePrompt(p),620);
-      const pkg=parseContentPackage(raw);state.package={...pkg,productId:p.id,productName:p.name,channel:$c("contentChannel").value,createdAt:new Date().toISOString()};
+      const pkg=parseContentPackage(raw);state.editingCampaignId=null;$c("saveContentCampaign").textContent="Salvar como campanha";state.package={...pkg,productId:p.id,productName:p.name,channel:$c("contentChannel").value,createdAt:new Date().toISOString()};
       $c("contentCaption").value=pkg.caption;$c("contentShort").value=pkg.short;$c("contentVideo").value=pkg.video;$c("contentHashtags").value=pkg.hashtags;
       $c("contentOutputPanel").hidden=false;$c("contentStatus").textContent="Pacote criado pela IA local. Revise preço, condições e texto antes de publicar.";
     }catch(error){$c("contentStatus").textContent=error?.message||"Não foi possível gerar o pacote. Verifique se a IA terminou de carregar.";}
     finally{state.generating=false;button.disabled=false;button.textContent=oldLabel;}
   });
-  $c("clearContent").addEventListener("click",()=>{$c("contentExtra").value="";$c("contentOutputPanel").hidden=true;state.package=null;});
+  $c("clearContent").addEventListener("click",()=>{$c("contentExtra").value="";$c("contentCampaignDate").value="";$c("contentOutputPanel").hidden=true;state.package=null;state.editingCampaignId=null;$c("saveContentCampaign").textContent="Salvar como campanha";});
   $c("copyAllContent").addEventListener("click",async()=>{$c("contentStatus").textContent=await copyText(packageText(readPackage()))?"Pacote copiado!":"Não foi possível copiar automaticamente.";});
   $c("downloadContent").addEventListener("click",()=>downloadText("kairvexia-conteudo.txt",packageText(readPackage())));
   $c("saveContentCampaign").addEventListener("click",saveCampaign);
