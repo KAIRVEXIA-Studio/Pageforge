@@ -503,7 +503,7 @@ body:not(.authenticated) .layout,body:not(.authenticated) .settings-overlay{disp
       <div class="ai-engine-head"><div><h2>Estúdio de Imagens IA</h2><p class="sub">Crie imagens publicitárias diretamente no navegador, sem API paga. O modelo usa WebGPU e precisa de um dispositivo compatível.</p></div><span class="tag">Gratuito • local • experimental</span></div>
       
       <div class="ai-engine-status" id="aiImageStatus" role="status">Modelo de imagens ainda não carregado. A verificação e o download só começam quando você solicitar.</div>
-      <div class="actions"><button class="action" id="aiImageLoadButton" type="button">Verificar e carregar modelo</button><button class="action secondary" id="aiImageUnloadButton" type="button" disabled>Descarregar modelo</button></div>
+      <div class="actions"><button class="action secondary" id="aiImageCompatibilityButton" type="button">Testar compatibilidade do aparelho</button><button class="action" id="aiImageLoadButton" type="button">Verificar e carregar modelo</button><button class="action secondary" id="aiImageUnloadButton" type="button" disabled>Descarregar modelo</button></div>
       <div class="ai-image-form">
         <label>Produto do catálogo<select id="aiImageProductSelect"><option value="">Nenhum produto selecionado</option></select></label>
         <label>Como deve ser a imagem?<textarea id="aiImagePrompt" maxlength="1200" placeholder="Ex.: produto em uma mesa minimalista, iluminação de estúdio, fundo bege elegante..."></textarea></label>
