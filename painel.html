@@ -975,6 +975,7 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
     if(sessionInitialized&&nextUserId===activeUserId)return;
     sessionInitialized=true;
     currentUser=user;
+    products=[];
     setConnected(!!user);
     if(user){
       await loadProducts();
@@ -982,6 +983,7 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
       if(user.id===ADMIN_USER_ID && window.kairvexiaLoadCloudAppearance) await window.kairvexiaLoadCloudAppearance();
       else if(user.id!==ADMIN_USER_ID) byId("cloudSettingsStatus").textContent="Configurações individuais: salvas neste dispositivo.";
     }
+    window.dispatchEvent(new CustomEvent("kairvexia:account-changed"));
   }
   async function loadProducts(){
     if(!currentUser)return;
