@@ -4,21 +4,6 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths:
-      - "index.html"
-      - "painel.html"
-      - "ai.js"
-      - "images.js"
-      - "pwa.js"
-      - "sw.js"
-      - "manifest.webmanifest"
-      - "offline.html"
-      - "icons/**"
-      - "scripts/prepare-native.mjs"
-      - "package.json"
-      - "capacitor.config.json"
-      - "docs/ANDROID-PACKAGING.md"
-      - ".github/workflows/android-lite.yml"
 
 permissions:
   contents: read
