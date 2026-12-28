@@ -53,3 +53,21 @@
 - Falha tratada para navegador incompatível, rede indisponível e falta de memória.
 - Conferir que não há requisições enviando prompts ou dados do produto a APIs externas.
 - Verificar uso em celular e desktop e manter o painel principal funcional.
+
+
+## Estúdio de Imagens IA — experimental
+
+- Novo módulo independente: `images.js`; não substitui `ai.js` nem o modelo Qwen de texto.
+- Biblioteca: `@huggingface/diffusers@0.0.1-preview.2`, importada sob demanda via jsDelivr.
+- Modelo: `prism-ml/bonsai-image-ternary-4B-mlx-2bit` (aprox. 3,9 GB; Apache-2.0).
+- Exige WebGPU. O módulo executa `DiffusionPipeline.checkAvailability` antes do download e não tenta fallback CPU.
+- A geração usa 512×512 e 4 passos para limitar a carga, permite contexto de produto e prompt livre, e oferece download PNG.
+- Carregamento somente após clique, progresso exibido na interface e botão para liberar a memória com `dispose()`.
+- Não salva no Supabase nem publica. A geração é experimental até testes em dispositivos reais.
+
+### Testes pendentes
+
+- Confirmar import e carregamento do modelo no Chrome/Edge desktop com WebGPU.
+- Testar a checagem de disponibilidade e a geração no Poco X7 Pro; não presumir compatibilidade apenas pelo suporte nominal a WebGPU.
+- Medir memória, tempo de download, tempo por imagem, temperatura e estabilidade.
+- Conferir resultado em diferentes proporções e fidelidade de produtos reais antes de habilitar dimensões maiores.
