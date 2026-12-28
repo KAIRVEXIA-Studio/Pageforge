@@ -18,6 +18,7 @@ let loadingPromise = null;
 function setStatus(message, isError = false) {
   status.textContent = message;
   status.style.color = isError ? "#ffaaa1" : "#ffc0b8";
+  window.dispatchEvent(new CustomEvent("kairvexia:ai-status", { detail: { message, isError } }));
 }
 
 function formatBytes(bytes) {
