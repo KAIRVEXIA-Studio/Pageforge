@@ -20,9 +20,9 @@ O site continua sendo uma aplicação web/PWA funcional. A edição Android Lite
 
 ## Testes observados
 
-- **GitHub Actions — Site checks:** execução 69, concluída com sucesso. A verificação estrutural e as verificações de sintaxe JavaScript passaram.
+- **GitHub Actions — Site checks:** execuções 69 e 82, concluídas com sucesso; a execução 82 é a mais recente verificada. A verificação estrutural e as verificações de sintaxe JavaScript passaram.
 - **Android Lite — primeira tentativa:** falhou antes da instalação das dependências do app, durante a configuração do SDK Android. A causa identificada foi a ação antiga tentando instalar o pacote obsoleto `tools`, removido do repositório oficial do Android SDK.
-- **Correção da automação Android:** atualizada para `android-actions/setup-android@v4`, com `platform-tools` e instalação explícita da plataforma Android 36/build-tools 36.0.0. A nova execução #12 está em andamento; ainda não há APK para compartilhar.
+- **Correção da automação Android:** atualizada para `android-actions/setup-android@v4`, com `platform-tools` e instalação explícita da plataforma Android 36/build-tools 36.0.0. A execução #13 está em andamento; as etapas de SDK, instalação do Capacitor, preparação dos arquivos web e geração/sincronização do projeto nativo passaram. A compilação Gradle ainda não terminou e ainda não há APK para compartilhar.
 - **Supabase:** a auditoria de issues reportou um aviso de segurança: proteção contra senhas vazadas desativada. Os checks de segurança, desempenho e saúde foram executados; nenhum outro finding foi retornado nessa consulta.
 
 ## Limitações que permanecem
