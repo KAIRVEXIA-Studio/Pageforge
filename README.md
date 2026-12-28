@@ -29,6 +29,8 @@ Painel privado para organizar produtos e links de afiliados, com a primeira ferr
 - Layout adaptável para celular e computador.
 - Verificações estáticas automatizadas pelo GitHub Actions.
 - Estúdio IA: geração local de descrições, títulos, legendas, roteiros e ideias de campanha.
+- Central de Conteúdo: usa o mesmo modelo local para criar legendas, versões curtas, roteiros verticais e hashtags a partir dos produtos do catálogo.
+- Planejador de campanhas: salva rascunhos por conta neste navegador, permite definir uma data planejada, copiar textos e exportar os planejamentos em JSON. Não publica nem agenda posts automaticamente; os dados ficam no armazenamento local do navegador.
 - Estúdio de Imagens IA experimental: geração local de imagens publicitárias com Diffusers.js e WebGPU.
 
 ## IA local — gratuita
