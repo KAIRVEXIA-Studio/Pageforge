@@ -36,7 +36,7 @@ Painel privado para organizar produtos e links de afiliados, com a primeira ferr
 - Biblioteca: [Transformers.js](https://github.com/huggingface/transformers.js) (licença Apache-2.0).
 - Modelo: [Qwen2.5-0.5B-Instruct ONNX](https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct).
 - Execução no dispositivo por WebGPU quando compatível, com tentativa de fallback para WASM/CPU.
-- O modelo é baixado sob demanda, aproximadamente 500 MB para a variante quantizada, e pode ser reutilizado pelo cache do navegador.
+- O modelo é baixado sob demanda, aproximadamente 786 MB para a variante quantizada, e pode ser reutilizado pelo cache do navegador.
 - O texto do produto e as instruções são processados localmente pelo modelo; não há chave de provedor nem chamada paga de IA nesta etapa.
 - O modelo é pequeno: resultados podem ser lentos ou imprecisos. Revise sempre antes de publicar.
 - O módulo de imagens usa Diffusers.js e o modelo Bonsai Image (aprox. 3,9 GB, Apache-2.0), executado com WebGPU.
