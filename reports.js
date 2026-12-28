@@ -178,6 +178,17 @@ function initReports(){
     reportProducts();loadReportScenarios();
   });
   $r("reportProduct").addEventListener("focus",reportProducts);
+  window.addEventListener("kairvexia:account-changed",()=>{
+    reportState.scenarios=[];
+    reportState.lastCalculation=null;
+    $r("reportProductName").value="";
+    $r("reportPrice").value="";
+    reportProducts();
+    loadReportScenarios();
+    renderCalculation({commissionPerSale:0,totalCommission:0,grossRevenue:0,salesForTarget:0});
+    $r("reportStatus").textContent="Conta alterada. Os cenários e produtos foram atualizados para a conta atual.";
+  });
+  window.addEventListener("kairvexia:products-updated",reportProducts);
   loadReportScenarios();
   renderCalculation({commissionPerSale:0,totalCommission:0,grossRevenue:0,salesForTarget:0});
 }
