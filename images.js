@@ -40,6 +40,9 @@ function refreshProducts() {
 }
 
 async function loadImageModel() {
+  if (/Android/i.test(navigator.userAgent)) {
+    throw new Error("A geração de imagens ainda não foi validada no Android. Para evitar um download de aproximadamente 3,9 GB que pode não funcionar neste aparelho, o modelo está temporariamente bloqueado no Android. Use um computador compatível ou aguarde uma versão móvel validada.");
+  }
   if (pipeline) return pipeline;
   if (loadingPromise) return loadingPromise;
 
@@ -157,7 +160,13 @@ async function generateImage() {
   }
 }
 
-if (/Android/i.test(navigator.userAgent)) {\n  loadButton.disabled = true;\n  generateButton.disabled = true;\n  setStatus("Geração de imagens temporariamente indisponível no Android: compatibilidade do modelo atual ainda não foi validada. Nenhum arquivo será baixado.");\n}\n\nloadButton.addEventListener("click", () => loadImageModel().catch(() => {}));
+if (/Android/i.test(navigator.userAgent)) {\n  loadButton.disabled = true;\n  generateButton.disabled = true;\n  setStatus("Geração de imagens temporariamente indisponível no Android: compatibilidade do modelo atual ainda não foi validada. Nenhum arquivo será baixado.");\n}\n\nif (/Android/i.test(navigator.userAgent)) {
+  loadButton.disabled = true;
+  generateButton.disabled = true;
+  setStatus("Geração de imagens temporariamente indisponível no Android: compatibilidade do modelo atual ainda não foi validada. Nenhum arquivo será baixado.");
+}
+
+loadButton.addEventListener("click", () => loadImageModel().catch(() => {}));
 generateButton.addEventListener("click", generateImage);
 productSelect.addEventListener("focus", refreshProducts);
 unloadButton.addEventListener("click", async () => {
