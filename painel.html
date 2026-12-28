@@ -553,6 +553,7 @@ body:not(.authenticated) .layout,body:not(.authenticated) .settings-overlay{disp
         <label>Data planejada (opcional)<input id="contentCampaignDate" type="date"></label>
         <div class="actions campaign-wide"><button class="action" id="generateContent" type="button">✦ Gerar pacote de conteúdo</button><button class="action secondary" id="clearContent" type="button">Limpar</button></div>
       </div>
+      <p id="contentStatus" class="sub" role="status" aria-live="polite">Escolha um produto para começar. A IA local será carregada no primeiro uso.</p>
     </div>
     <div class="panel" id="contentOutputPanel" hidden>
       <div class="campaign-output-head"><div><h2>2. Seu pacote de divulgação</h2><p class="sub">Edite livremente. A geração usa modelos locais de texto e não depende de API.</p></div><button class="action secondary" id="copyAllContent" type="button">Copiar pacote</button></div>
@@ -561,7 +562,6 @@ body:not(.authenticated) .layout,body:not(.authenticated) .settings-overlay{disp
       <label>Roteiro de vídeo curto<textarea id="contentVideo" rows="5"></textarea></label>
       <label>Hashtags sugeridas<textarea id="contentHashtags" rows="2"></textarea></label>
       <div class="actions"><button class="action" id="saveContentCampaign" type="button">Salvar como campanha</button><button class="action secondary" id="downloadContent" type="button">Baixar pacote .txt</button></div>
-      <p id="contentStatus" class="sub" role="status"></p>
     </div>
     <div class="notice">Importante: os textos são sugestões automáticas baseadas nos dados cadastrados. Confira preço, estoque, condições e regras da plataforma antes de publicar. Nenhuma postagem é enviada automaticamente.</div>
   </section>
