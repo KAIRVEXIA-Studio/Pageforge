@@ -14,8 +14,9 @@ Painel privado para organizar produtos e links de afiliados, com a primeira ferr
 - O manifesto define nome, ícone, cores e tela inicial do Kairvexia Studio.
 - O service worker mantém recursos básicos do app disponíveis e mostra uma página offline quando não há conexão; login, sincronização com Supabase e IA continuam dependendo da internet.
 - Para instalar: abra o painel no Chrome Android, toque em **Instalar app** (ou no menu ⋮ → Instalar app / Adicionar à tela inicial).
-- Esta etapa cria um PWA; um APK assinado para distribuição é uma etapa separada.
-- A versão Android completa com os modelos locais está em planejamento técnico; consulte [docs/ANDROID-PACKAGING.md](docs/ANDROID-PACKAGING.md). Ela ainda não está disponível para download.
+- A instalação do site é a edição web leve (PWA), não um APK.
+- Foi adicionada uma estrutura Capacitor 9.2.1 e uma automação que tenta gerar um APK Android Lite de teste; o APK só será considerado disponível depois que a compilação terminar e o artefato for validado.
+- A edição Android Completa, com os modelos integrados em um único fluxo, ainda não está disponível. Consulte [docs/ANDROID-PACKAGING.md](docs/ANDROID-PACKAGING.md).
 
 ## Disponível nesta etapa
 
@@ -38,8 +39,8 @@ Painel privado para organizar produtos e links de afiliados, com a primeira ferr
 - O modelo é baixado sob demanda, aproximadamente 500 MB para a variante quantizada, e pode ser reutilizado pelo cache do navegador.
 - O texto do produto e as instruções são processados localmente pelo modelo; não há chave de provedor nem chamada paga de IA nesta etapa.
 - O modelo é pequeno: resultados podem ser lentos ou imprecisos. Revise sempre antes de publicar.
-- O módulo de imagens usa Diffusers.js e o modelo Bonsai Image (aprox. 3,9 GB, Apache-2.0), executado com WebGPU; a compatibilidade é verificada antes do download.
-- A geração de imagens é experimental, exige GPU/WebGPU compatível e pode não funcionar em celulares; não gera vídeos e não publica nada automaticamente.
+- O módulo de imagens usa Diffusers.js e o modelo Bonsai Image (aprox. 3,9 GB, Apache-2.0), executado com WebGPU.
+- Como o modelo atual é baseado em MLX e não foi validado no Android, a geração de imagens fica bloqueada em aparelhos Android para evitar um download grande sem garantia de funcionamento. Em outros navegadores, continua experimental e exige WebGPU compatível.
 
 ## O que ainda não está implementado
 
