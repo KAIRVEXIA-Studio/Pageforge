@@ -17,6 +17,7 @@ on:
       - "scripts/prepare-native.mjs"
       - "package.json"
       - "capacitor.config.json"
+      - "docs/ANDROID-PACKAGING.md"
       - ".github/workflows/android-lite.yml"
 
 permissions:
@@ -44,6 +45,9 @@ jobs:
         uses: android-actions/setup-android@v4
         with:
           packages: platform-tools
+
+      - name: Install Android platform SDK
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
 
       - name: Install pinned Capacitor packages
         run: npm install --no-audit --no-fund
