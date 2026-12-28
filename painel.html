@@ -852,7 +852,7 @@ $('settingsOverlay').addEventListener('click',event=>{if(event.target===$('setti
 $('tabPicker').addEventListener('change',updateTabColorControl);
 $('saveSettings').addEventListener('click',saveAppearance);
 $('resetSettings').addEventListener('click',async()=>{
-  if(window.kairvexiaRemoveCloudBackground){
+  if(window.kairvexiaRemoveCloudBackground&&window.kairvexiaCanSyncAppearance?.()){
     const removed=await window.kairvexiaRemoveCloudBackground();
     $('cloudSettingsStatus').textContent=removed.ok?'Fundo removido da nuvem.':'Não foi possível remover o fundo da nuvem: '+removed.error;
     if(!removed.ok)return;
@@ -861,10 +861,12 @@ $('resetSettings').addEventListener('click',async()=>{
   appearance={...appearanceDefaults,tabColors:{}};
   try{localStorage.removeItem('kairvexiaStudioAppearance');}catch(e){}
   applyAppearance();syncAppearanceControls();
-  if(window.kairvexiaSaveCloudAppearance){
+  if(window.kairvexiaSaveCloudAppearance&&window.kairvexiaCanSyncAppearance?.()){
     const result=await window.kairvexiaSaveCloudAppearance();
     $('cloudSettingsStatus').textContent=result.ok?'Padrões restaurados e sincronizados.':'Padrões restaurados localmente; falha na nuvem: '+result.error;
     if(!result.ok)return;
+  }else{
+    $('cloudSettingsStatus').textContent='Padrões restaurados neste dispositivo. A sincronização na nuvem está disponível apenas para a conta administradora.';
   }
   showBackgroundBlob(null,'');
   closeSettings();
