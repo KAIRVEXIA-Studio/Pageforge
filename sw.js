@@ -1,4 +1,4 @@
-const CACHE_NAME = "kairvexia-shell-v2";
+const CACHE_NAME = "kairvexia-shell-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -7,7 +7,7 @@ const APP_SHELL = [
   "./manifest.webmanifest",
   "./pwa.js",
   "./ai.js",
-  "./images.js",\n  "./ai.js",\n  "./images.js",
+  "./images.js",
   "./icons/kairvexia.svg"
 ];
 
@@ -55,7 +55,9 @@ self.addEventListener("fetch", event => {
   if (
     url.pathname.includes("/icons/") ||
     url.pathname.endsWith("/manifest.webmanifest") ||
-    url.pathname.endsWith("/pwa.js")
+    url.pathname.endsWith("/pwa.js") ||
+    url.pathname.endsWith("/ai.js") ||
+    url.pathname.endsWith("/images.js")
   ) {
     event.respondWith(
       fetch(request).then(response => {
