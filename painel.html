@@ -903,7 +903,7 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
   window.kairvexiaAIContext = () => ({
     authenticated: !!currentUser?.id,
     userId: currentUser?.id || null,
-    products: currentUser?.id ? products.map(({id,name,plataform,category,price,description}) => ({id,name,plataform,category,price,description})) : []
+    products: currentUser?.id ? products.map(({id,name,plataform,category,price,description,link,sales,image}) => ({id,name,plataform,category,price,description,link,sales,image})) : []
   });
   let editingId = null;
   const platformSections = {
