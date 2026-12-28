@@ -137,6 +137,7 @@ async function loadModel() {
 }
 
 // API interna compartilhada pela Central de Conteúdo: reutiliza o mesmo modelo local já carregado.
+window.kairvexiaTextModelLoaded = () => !!generator;
 window.kairvexiaGenerateMarketingText = async function(prompt, maxTokens = 420) {
   if (typeof prompt !== "string" || !prompt.trim()) throw new Error("Escreva as instruções do conteúdo.");
   const model = await loadModel();
