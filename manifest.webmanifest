@@ -1,0 +1,25 @@
+{
+  "id": "./painel.html",
+  "name": "Kairvexia Studio",
+  "short_name": "Kairvexia",
+  "description": "Painel de controle e estúdio de IA.",
+  "lang": "pt-BR",
+  "start_url": "./painel.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#080811",
+  "theme_color": "#090912",
+  "icons": [
+    {
+      "src": "./icons/kairvexia.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
