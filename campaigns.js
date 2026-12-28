@@ -42,30 +42,50 @@ function selectedProduct(){
   return productOptions().find(p=>String(p.id)===id)||null;
 }
 function slug(value){return safeText(value).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"").slice(0,24);}
-function makePackage(){
-  const p=selectedProduct();if(!p){alert("Cadastre ou selecione um produto primeiro.");return null;}
-  const name=safeText(p.name)||"este produto",price=safeText(p.price),link=safeText(p.link),extra=safeText($c("contentExtra").value);
-  const channel=$c("contentChannel").value,goal=$c("contentGoal").value,tone=$c("contentTone").value;
-  const openers={
-    offer:"Olha essa oportunidade!",
-    launch:"Tem novidade chegando!",
-    engagement:"Me conta: você também estava procurando algo assim?",
-    urgency:"Se estava esperando uma boa oportunidade, dá uma olhada!"
+function buildPackagePrompt(p){
+  const fields={
+    productName:safeText(p.name)||"Não informado",
+    platform:safeText(p.plataform)||"Não informada",
+    category:safeText(p.category)||"Não informada",
+    price:safeText(p.price)||"Não informado",
+    description:safeText(p.description)||"Não informada",
+    affiliateLink:safeText(p.link)||"Não informado",
+    channel:$c("contentChannel").value,
+    goal:$c("contentGoal").selectedOptions[0]?.textContent||"Oferta e conversão",
+    tone:$c("contentTone").selectedOptions[0]?.textContent||"Direto e vendedor",
+    extra:safeText($c("contentExtra").value)||"Nenhuma"
   };
-  const voices={
-    direct:"Confira os detalhes e veja se combina com o que você procura.",
-    friendly:"Uma opção que merece entrar na sua lista. Dá uma olhadinha!",
-    premium:"Uma escolha pensada para unir praticidade e estilo.",
-    fun:"Esse aqui pode virar seu novo queridinho!"
-  };
-  const details=[price?"Preço informado: "+price+".":"",safeText(p.category)?"Categoria: "+safeText(p.category)+".":"",extra].filter(Boolean).join(" ");
-  const cta=link?"Veja a oferta: "+link:"Consulte o link da oferta no catálogo antes de publicar.";
-  const caption=[openers[goal],name+".",voices[tone],details,cta,"Confira as condições e a disponibilidade antes de comprar."].filter(Boolean).join("\n\n");
-  const short=[name,price,extra,cta].filter(Boolean).join(" | ");
-  const video=["ROTEIRO • "+channel,"Cena 1 (0–3s): mostre "+name+".","Cena 2 (3–7s): destaque "+(safeText(p.description)||safeText(p.category)||"o principal benefício do produto")+".","Cena 3 (7–12s): apresente "+(price||"a oferta")+".","Cena 4 (12–15s): "+(link?"convide a pessoa a conferir o link.":"oriente a pessoa a acessar o link da oferta.")].join("\n");
-  const tags=["oferta","achadinhos",slug(p.category),slug(p.name),"compras"].filter(Boolean).map(x=>"#"+x).join(" ");
-  return {productId:p.id,productName:name,channel,goal,tone,caption,short,video,hashtags:tags,createdAt:new Date().toISOString()};
+  return [
+    "Crie um pacote de conteúdo comercial original com base EXCLUSIVAMENTE nos dados abaixo.",
+    "Produto: "+fields.productName,
+    "Plataforma: "+fields.platform,
+    "Categoria: "+fields.category,
+    "Preço cadastrado: "+fields.price,
+    "Descrição cadastrada: "+fields.description,
+    "Link de afiliado: "+fields.affiliateLink,
+    "Canal: "+fields.channel,
+    "Objetivo: "+fields.goal,
+    "Tom de voz: "+fields.tone,
+    "Orientações extras: "+fields.extra,
+    "Entregue somente um objeto JSON válido, sem markdown, com quatro strings: caption (legenda principal), short (versão curta), video (roteiro vertical de 15 a 20 segundos dividido em cenas) e hashtags (até 8 hashtags).",
+    "Não invente especificações, vantagens, avaliações, descontos, escassez, frete, estoque ou qualquer informação que não esteja nos dados. Não transforme o preço cadastrado em promoção. Se não houver link, use uma chamada para conferir o link na página do produto. Escreva em português brasileiro natural. Evite frases genéricas e repetições."
+  ].join("\\n");
 }
+function parseContentPackage(raw){
+  const cleaned=raw.replace(/^```(?:json)?\\s*/i,"").replace(/\\s*```$/,"").trim();
+  const first=cleaned.indexOf("{"),last=cleaned.lastIndexOf("}");
+  if(first<0||last<=first)throw new Error("A IA respondeu em formato inesperado. Gere novamente.");
+  let data;
+  try{data=JSON.parse(cleaned.slice(first,last+1));}
+  catch{throw new Error("A IA não conseguiu montar o pacote corretamente. Tente novamente.");}
+  const result={};
+  for(const key of ["caption","short","video","hashtags"]){
+    if(typeof data[key]!=="string"||!data[key].trim())throw new Error("A IA deixou uma parte do pacote vazia. Gere novamente.");
+    result[key]=data[key].trim();
+  }
+  return result;
+}
+
 function readPackage(){return {caption:$c("contentCaption").value,short:$c("contentShort").value,video:$c("contentVideo").value,hashtags:$c("contentHashtags").value};}
 function packageText(pkg){return ["LEGENDA\n"+pkg.caption,"VERSÃO CURTA\n"+pkg.short,"ROTEIRO DE VÍDEO\n"+pkg.video,"HASHTAGS\n"+pkg.hashtags].join("\n\n--------------------\n\n");}
 function downloadText(filename,content){
@@ -111,10 +131,23 @@ function saveCampaign(){
 }
 function initCampaignStudio(){
   if(!$c("generateContent"))return;
-  $c("generateContent").addEventListener("click",()=>{
-    const pkg=makePackage();if(!pkg)return;state.package=pkg;
-    $c("contentCaption").value=pkg.caption;$c("contentShort").value=pkg.short;$c("contentVideo").value=pkg.video;$c("contentHashtags").value=pkg.hashtags;
-    $c("contentOutputPanel").hidden=false;$c("contentStatus").textContent="Pacote criado. Revise as informações antes de publicar.";
+  $c("generateContent").addEventListener("click",async()=>{
+    const p=selectedProduct();if(!p){alert("Selecione um produto do catálogo.");return;}
+    if(typeof window.kairvexiaGenerateMarketingText!=="function"){
+      $c("contentStatus").textContent="O módulo de IA ainda está carregando. Aguarde alguns segundos e tente novamente.";
+      return;
+    }
+    const button=$c("generateContent"),oldLabel=button.textContent;
+    if(!window.kairvexiaAIReady && !confirm("A IA de texto será carregada agora. No primeiro uso, o download pode ultrapassar 786 MB e exige internet e espaço livre. Continuar?"))return;
+    button.disabled=true;button.textContent="✦ Preparando a IA...";
+    $c("contentStatus").textContent="Carregando o modelo local e criando seu pacote. O primeiro uso pode demorar.";
+    try{
+      const raw=await window.kairvexiaGenerateMarketingText(buildPackagePrompt(p),620);
+      const pkg=parseContentPackage(raw);state.package={...pkg,productId:p.id,productName:p.name,channel:$c("contentChannel").value,createdAt:new Date().toISOString()};
+      $c("contentCaption").value=pkg.caption;$c("contentShort").value=pkg.short;$c("contentVideo").value=pkg.video;$c("contentHashtags").value=pkg.hashtags;
+      $c("contentOutputPanel").hidden=false;$c("contentStatus").textContent="Pacote criado pela IA local. Revise preço, condições e texto antes de publicar.";
+    }catch(error){$c("contentStatus").textContent=error?.message||"Não foi possível gerar o pacote. Verifique se a IA terminou de carregar.";}
+    finally{button.disabled=false;button.textContent=oldLabel;}
   });
   $c("clearContent").addEventListener("click",()=>{$c("contentExtra").value="";$c("contentOutputPanel").hidden=true;state.package=null;});
   $c("copyAllContent").addEventListener("click",async()=>{$c("contentStatus").textContent=await copyText(packageText(readPackage()))?"Pacote copiado!":"Não foi possível copiar automaticamente.";});
