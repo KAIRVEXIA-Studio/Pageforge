@@ -67,11 +67,10 @@
 
   button.addEventListener("click", async () => {
     const accepted = window.confirm(
-      "Antes de instalar o Kairvexia Studio:\n\n" +
-      "• O aplicativo tem instalação leve.\n" +
-      "• Os modelos de IA são opcionais e baixados separadamente.\n" +
-      "• O pacote completo de IA ocupa aproximadamente 4,7 GB (786 MB para texto + 3,9 GB para imagens).\n\n" +
-      "A instalação do aplicativo NÃO baixa esses 4,7 GB. Deseja continuar?"
+      "Você está instalando a versão web leve do Kairvexia Studio.\n\n" +
+      "Esta instalação não inclui os modelos de IA e não baixa vários GB em segundo plano. " +
+      "A edição Android Completa, com os modelos integrados em um único fluxo, ainda está em desenvolvimento e não está disponível.\n\n" +
+      "Deseja instalar a versão leve?"
     );
     if (!accepted) return;
 
