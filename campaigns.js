@@ -109,7 +109,7 @@ function renderCampaigns(){
     const card=document.createElement("article");card.className="campaign-card";
     const head=document.createElement("div");head.className="campaign-card-head";
     const title=document.createElement("h3");title.textContent=item.productName||"Campanha sem título";
-    const chip=document.createElement("span");chip.className="campaign-chip";chip.textContent=item.status==="published"?"Publicada":item.date?"Agendada":"Rascunho";
+    const chip=document.createElement("span");chip.className="campaign-chip";chip.textContent=item.status==="published"?"Publicada":item.date?"Planejada":"Rascunho";
     head.append(title,chip);
     const meta=document.createElement("p");meta.textContent=[item.channel,item.date?new Date(item.date+"T12:00:00").toLocaleDateString("pt-BR"):"Sem data definida"].join(" • ");
     const preview=document.createElement("p");preview.textContent=(item.caption||"").slice(0,220)+(item.caption?.length>220?"…":"");
