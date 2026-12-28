@@ -1,9 +1,5 @@
 {
   "appId": "com.kairvexia.studio",
   "appName": "Kairvexia Studio",
-  "webDir": "www",
-  "loggingBehavior": "none",
-  "android": {
-    "allowMixedContent": false
-  }
+  "webDir": "www"
 }
