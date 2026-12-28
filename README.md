@@ -18,7 +18,8 @@ Painel privado para organizar produtos e links de afiliados, com a primeira ferr
 - Upload de imagem ou vídeo de fundo (até 10 segundos), com limite de 50 MB.
 - Layout adaptável para celular e computador.
 - Verificações estáticas automatizadas pelo GitHub Actions.
-- Estúdio IA inicial: geração de descrições, títulos, legendas, roteiros e ideias de campanha com modelo executado no navegador.
+- Estúdio IA: geração local de descrições, títulos, legendas, roteiros e ideias de campanha.
+- Estúdio de Imagens IA experimental: geração local de imagens publicitárias com Diffusers.js e WebGPU.
 
 ## IA local — gratuita
 
@@ -28,7 +29,8 @@ Painel privado para organizar produtos e links de afiliados, com a primeira ferr
 - O modelo é baixado sob demanda, aproximadamente 500 MB para a variante quantizada, e pode ser reutilizado pelo cache do navegador.
 - O texto do produto e as instruções são processados localmente pelo modelo; não há chave de provedor nem chamada paga de IA nesta etapa.
 - O modelo é pequeno: resultados podem ser lentos ou imprecisos. Revise sempre antes de publicar.
-- A primeira versão não gera imagens nem vídeos e não publica nada automaticamente.
+- O módulo de imagens usa Diffusers.js e o modelo Bonsai Image (aprox. 3,9 GB, Apache-2.0), executado com WebGPU; a compatibilidade é verificada antes do download.
+- A geração de imagens é experimental, exige GPU/WebGPU compatível e pode não funcionar em celulares; não gera vídeos e não publica nada automaticamente.
 
 ## O que ainda não está implementado
 
@@ -36,7 +38,7 @@ Painel privado para organizar produtos e links de afiliados, com a primeira ferr
 - Atualização automática de preços e disponibilidade.
 - Bot e automações de publicação.
 - Campanhas agendadas e relatórios reais de cliques, vendas e comissões.
-- Geração de imagens e vídeos por IA.
+- Geração de vídeos por IA.
 - Provedor remoto de IA ou modelo maior (será opcional e sujeito a orçamento).
 - Permissões administrativas avançadas e funções compartilhadas entre contas.
 
@@ -70,7 +72,8 @@ Bucket:
 
 - `index.html`: página inicial e acesso ao painel.
 - `painel.html`: aplicação administrativa.
-- `ai.js`: interface e inferência local do Estúdio IA.
+- `ai.js`: interface e inferência local do Estúdio IA de textos.
+- `images.js`: geração experimental de imagens com Diffusers.js/WebGPU.
 - `scripts/check_site.py`: verificações estáticas de estrutura e segurança.
 - `.github/workflows/site-check.yml`: verificações automáticas em push e pull request.
 - `docs/AI-HANDOFF.md`: arquitetura e próximos passos da IA.
