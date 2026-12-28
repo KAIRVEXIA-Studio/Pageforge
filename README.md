@@ -8,6 +8,14 @@ Painel privado para organizar produtos e links de afiliados, com a primeira ferr
 - Painel administrativo: https://kairvexia-studio.github.io/Pageforge/painel.html
 - Repositório: https://github.com/KAIRVEXIA-Studio/Pageforge
 
+## Aplicativo instalável (PWA)
+
+- O site pode ser instalado no Android pelo Chrome e aberto em modo de aplicativo.
+- O manifesto define nome, ícone, cores e tela inicial do Kairvexia Studio.
+- O service worker mantém recursos básicos do app disponíveis e mostra uma página offline quando não há conexão; login, sincronização com Supabase e IA continuam dependendo da internet.
+- Para instalar: abra o painel no Chrome Android, toque em **Instalar app** (ou no menu ⋮ → Instalar app / Adicionar à tela inicial).
+- Esta etapa cria um PWA; um APK assinado para distribuição é uma etapa separada.
+
 ## Disponível nesta etapa
 
 - Autenticação administrativa pelo Supabase Auth.
