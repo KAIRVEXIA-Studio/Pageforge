@@ -66,6 +66,15 @@
   }
 
   button.addEventListener("click", async () => {
+    const accepted = window.confirm(
+      "Antes de instalar o Kairvexia Studio:\n\n" +
+      "• O aplicativo tem instalação leve.\n" +
+      "• Os modelos de IA são opcionais e baixados separadamente.\n" +
+      "• O pacote completo de IA ocupa aproximadamente 4,7 GB (786 MB para texto + 3,9 GB para imagens).\n\n" +
+      "A instalação do aplicativo NÃO baixa esses 4,7 GB. Deseja continuar?"
+    );
+    if (!accepted) return;
+
     if (installPrompt) {
       installPrompt.prompt();
       await installPrompt.userChoice;
