@@ -88,8 +88,7 @@ def check_html(path):
 
 
 def main():
-    all_source = "
-".join(path.read_text(encoding="utf-8") for path in HTML_FILES if path.exists())
+    all_source = "\\n".join(path.read_text(encoding="utf-8") for path in HTML_FILES if path.exists())
     if re.search(r"service_role|sb_secret_", all_source, re.IGNORECASE):
         fail("A Supabase secret/service-role key pattern was found in public HTML.")
         return 1
