@@ -125,7 +125,16 @@ def main():
         if required not in reports_source:
             fail(f"reports.js: missing commission simulator feature: {required}")
             return 1
-    for script_name in ("ai.js", "images.js", "campaigns.js", "reports.js", "pwa.js", "sw.js"):
+    catalog_script = ROOT / "catalog-tools.js"
+    if not catalog_script.is_file():
+        fail("Missing required JavaScript file: catalog-tools.js")
+        return 1
+    catalog_source = catalog_script.read_text(encoding="utf-8")
+    for required in ("parseCatalogFile", "exportCatalog", "importCatalog", "catalogCsvFile"):
+        if required not in catalog_source:
+            fail(f"catalog-tools.js: missing CSV catalog feature: {required}")
+            return 1
+    for script_name in ("ai.js", "images.js", "campaigns.js", "reports.js", "catalog-tools.js", "pwa.js", "sw.js"):
         script_path = ROOT / script_name
         if not script_path.is_file():
             fail(f"Missing required JavaScript file: {script_name}")
