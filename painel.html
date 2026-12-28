@@ -318,6 +318,9 @@ body:not(.authenticated) .layout,body:not(.authenticated) .settings-overlay{disp
 
 /* Importação e exportação do catálogo */
 .catalog-import-file{display:grid;gap:8px;margin:14px 0;color:#d9d6eb;font-size:12px;font-weight:700}.catalog-import-file input{width:100%;padding:10px;border:1px dashed #514a70;border-radius:10px;background:#171727;color:#d9d6eb;font:inherit}.catalog-import-preview{font-size:12px;line-height:1.6;color:var(--muted)}
+
+/* Busca, filtro e ordenação do catálogo */
+.catalog-filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin:14px 0}.catalog-filters label{display:grid;gap:7px;color:#d9d6eb;font-size:12px;font-weight:700}.catalog-filters input,.catalog-filters select{width:100%;min-width:0;padding:11px;border:1px solid #393653;border-radius:10px;background:#171727;color:#fff;font:inherit}@media(max-width:700px){.catalog-filters{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -419,7 +422,7 @@ body:not(.authenticated) .layout,body:not(.authenticated) .settings-overlay{disp
       <div id="catalogImportPreview" class="product-message" role="status">Nenhum arquivo selecionado. Formatos aceitos: CSV com cabeçalho.</div>
       <div class="actions"><button class="action" id="confirmCatalogImport" type="button" disabled>Importar produtos válidos</button><button class="action secondary" id="cancelCatalogImport" type="button" disabled>Cancelar</button></div>
     </div>
-    <div class="panel"><h2>Catálogo cadastrado</h2><p class="sub">Todos os produtos salvos na sua conta.</p><div class="product-list" id="allProductsList"><div class="product-empty">Carregando catálogo...</div></div></div>
+    <div class="panel"><h2>Catálogo cadastrado</h2><p class="sub">Todos os produtos salvos na sua conta.</p><div class="catalog-filters"><label>Buscar produto<input id="productSearch" type="search" placeholder="Nome, categoria, descrição ou link..."></label><label>Plataforma<select id="productFilterPlatform"><option value="">Todas</option><option>Mercado Livre</option><option>Shopee</option><option>Amazon</option><option>SHEIN</option><option>Outra</option></select></label><label>Ordenar por<select id="productSort"><option value="name-asc">Nome (A a Z)</option><option value="name-desc">Nome (Z a A)</option><option value="price-asc">Menor preço</option><option value="price-desc">Maior preço</option><option value="sales-desc">Mais vendas</option><option value="sales-asc">Menos vendas</option></select></label></div><p class="sub" id="productFilterSummary" aria-live="polite"></p><div class="product-list" id="allProductsList"><div class="product-empty">Carregando catálogo...</div></div></div>
   </section>
 
 
