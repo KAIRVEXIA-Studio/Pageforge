@@ -10,6 +10,7 @@ const promptField = byId("aiImagePrompt");
 const productSelect = byId("aiImageProductSelect");
 const output = byId("aiImageOutput");
 const downloadButton = byId("aiImageDownloadButton");
+const compatibilityButton = byId("aiImageCompatibilityButton");
 
 let pipeline = null;
 let DiffusionPipeline = null;
@@ -17,6 +18,9 @@ let Generator = null;
 let loadingPromise = null;
 let generating = false;
 let outputUrl = null;
+let compatibilityPromise = null;
+let mobileCompatibilityChecked = false;
+const isAndroid = /Android/i.test(navigator.userAgent);
 
 function setStatus(message, isError = false) {
   status.textContent = message;
@@ -39,10 +43,45 @@ function refreshProducts() {
   }
 }
 
+async function checkImageCompatibility() {
+  if (compatibilityPromise) return compatibilityPromise;
+  compatibilityPromise = (async () => {
+    compatibilityButton.disabled = true;
+    setStatus("Testando WebGPU e os requisitos do modelo. Nenhum peso será baixado nesta etapa...");
+    try {
+      if (!navigator.gpu) throw new Error("Este navegador não disponibiliza WebGPU. Atualize o Chrome ou use um dispositivo compatível.");
+      const adapter = await navigator.gpu.requestAdapter({ powerPreference: "high-performance" });
+      if (!adapter) throw new Error("O navegador não encontrou um adaptador WebGPU disponível.");
+      if (!DiffusionPipeline) {
+        const library = await import(LIBRARY_URL);
+        DiffusionPipeline = library.DiffusionPipeline;
+        Generator = library.Generator;
+      }
+      const availability = await DiffusionPipeline.checkAvailability(MODEL_ID);
+      if (!availability.ok) throw new Error(availability.reason || "O adaptador existe, mas não atende aos requisitos do modelo.");
+      const info = adapter.info || {};
+      const adapterName = [info.vendor, info.architecture, info.device, info.description].filter(Boolean).join(" • ");
+      mobileCompatibilityChecked = true;
+      if (isAndroid) {
+        loadButton.disabled = false;
+        loadButton.textContent = "Baixar modelo (aprox. 3,9 GB)";
+      }
+      setStatus("WebGPU e requisitos básicos do modelo confirmados." + (adapterName ? " Adaptador: " + adapterName + "." : "") + " Nenhum peso foi baixado. Atenção: o navegador não informa a memória gráfica livre; esta verificação não garante que o modelo de 3,9 GB caiba na memória nem que a geração termine sem aquecimento.");
+      return { ok: true, adapterName };
+    } catch (error) {
+      mobileCompatibilityChecked = false;
+      if (isAndroid) loadButton.disabled = true;
+      setStatus(error?.message || "Não foi possível verificar a compatibilidade.", true);
+      throw error;
+    } finally {
+      compatibilityPromise = null;
+      compatibilityButton.disabled = false;
+    }
+  })();
+  return compatibilityPromise;
+}
+
 async function loadImageModel() {
-  if (/Android/i.test(navigator.userAgent)) {
-    throw new Error("A geração de imagens ainda não foi validada no Android. Para evitar um download de aproximadamente 3,9 GB que pode não funcionar neste aparelho, o modelo está temporariamente bloqueado no Android. Use um computador compatível ou aguarde uma versão móvel validada.");
-  }
   if (pipeline) return pipeline;
   if (loadingPromise) return loadingPromise;
 
@@ -50,28 +89,34 @@ async function loadImageModel() {
     loadButton.disabled = true;
     setStatus("Verificando WebGPU e compatibilidade antes de baixar o modelo...");
     try {
-      if (!navigator.gpu) {
-        throw new Error("Este navegador não disponibiliza WebGPU. Use um navegador Chromium atualizado em um dispositivo compatível.");
-      }
-      if (!DiffusionPipeline) {
-        const library = await import(LIBRARY_URL);
-        DiffusionPipeline = library.DiffusionPipeline;
-        Generator = library.Generator;
-      }
-
-      const availability = await DiffusionPipeline.checkAvailability(MODEL_ID);
-      if (!availability.ok) {
-        throw new Error(availability.reason || "Este dispositivo não atende aos requisitos do modelo.");
+      if (!mobileCompatibilityChecked) await checkImageCompatibility();
+      if (isAndroid) {
+        const accepted = confirm("O teste confirmou WebGPU e os requisitos básicos do modelo, mas não consegue medir a memória livre do aparelho. O download inicial é de aproximadamente 3,9 GB e a geração pode falhar, aquecer o celular ou consumir bastante bateria. Deseja continuar?");
+        if (!accepted) {
+          setStatus("Download cancelado. Nenhum peso do modelo foi baixado.");
+          return null;
+        }
       }
 
-      setStatus("Compatibilidade confirmada. Preparando o modelo Bonsai Image (download inicial aproximado de 3,9 GB). Mantenha esta página aberta e use Wi-Fi.");
-      pipeline = await DiffusionPipeline.from_pretrained(MODEL_ID, {
-        progress_callback: ({ component, loaded, total }) => {
-          if (loaded !== undefined && total) {
-            setStatus("Baixando " + (component || "modelo") + ": " + Math.round((100 * loaded) / total) + "%");
+      setStatus("Compatibilidade básica confirmada. Preparando o Bonsai Image (aprox. 3,9 GB). Use Wi-Fi e mantenha esta página aberta.");
+      const loadOptions = {
+        progress_callback: (event) => {
+          if (!event || typeof event !== "object") return;
+          const label = event.component || event.file || event.name || event.status || "modelo";
+          if (Number.isFinite(event.loaded) && Number.isFinite(event.total) && event.total > 0) {
+            setStatus("Baixando " + label + ": " + Math.round((100 * event.loaded) / event.total) + "%");
+          } else if (Number.isFinite(event.progress)) {
+            setStatus("Preparando " + label + ": " + Math.round(event.progress) + "%");
+          } else if (event.status) {
+            setStatus("Preparando " + label + "...");
           }
         }
-      });
+      };
+      if (isAndroid) loadOptions.device_map = "cpu";
+      pipeline = await DiffusionPipeline.from_pretrained(MODEL_ID, loadOptions);
+      if (isAndroid && typeof pipeline.enable_model_cpu_offload === "function") {
+        pipeline.enable_model_cpu_offload();
+      }
 
       generateButton.disabled = false;
       unloadButton.disabled = false;
@@ -130,6 +175,7 @@ async function generateImage() {
   downloadButton.disabled = true;
   try {
     const model = await loadImageModel();
+    if (!model) return;
     const prompt = buildImagePrompt();
     setStatus("Gerando a imagem. Isso pode levar alguns minutos...");
     const { images } = await model({
@@ -160,12 +206,13 @@ async function generateImage() {
   }
 }
 
-if (/Android/i.test(navigator.userAgent)) {
+if (isAndroid) {
   loadButton.disabled = true;
   generateButton.disabled = true;
-  setStatus("Geração de imagens temporariamente indisponível no Android: compatibilidade do modelo atual ainda não foi validada. Nenhum arquivo será baixado.");
+  setStatus("No Android, teste primeiro a compatibilidade WebGPU. A verificação não baixa o modelo.");
 }
 
+compatibilityButton.addEventListener("click", () => checkImageCompatibility().catch(() => {}));
 loadButton.addEventListener("click", () => loadImageModel().catch(() => {}));
 generateButton.addEventListener("click", generateImage);
 productSelect.addEventListener("focus", refreshProducts);
