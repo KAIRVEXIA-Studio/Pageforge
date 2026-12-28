@@ -992,6 +992,36 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
     renderProducts();
     message("productMessage",products.length+" produto(s) carregado(s).");
   }
+  // Interface restrita para importação em lote. O UID vem da sessão, nunca do CSV.
+  window.kairvexiaBulkInsertProducts = async function(rows){
+    if(!currentUser)return {ok:false,error:"Faça login novamente para importar."};
+    if(!Array.isArray(rows)||rows.length<1||rows.length>100)return {ok:false,error:"A importação aceita de 1 a 100 produtos por vez."};
+    const allowedPlatforms=["Mercado Livre","Shopee","Amazon","SHEIN","Outra"];
+    const payload=[];
+    for(const row of rows){
+      const name=String(row?.name||"").trim();
+      if(!name||name.length>180)return {ok:false,error:"Cada produto precisa de nome com até 180 caracteres."};
+      const platform=allowedPlatforms.includes(row.plataform)?row.plataform:"Outra";
+      const sales=Number(row.sales??0);
+      if(!Number.isInteger(sales)||sales<0)return {ok:false,error:"O campo vendas precisa ser um número inteiro não negativo."};
+      const clean=(value,max)=>{const result=String(value??"").trim();return result?result.slice(0,max):null;};
+      const image=clean(row.image,1500),link=clean(row.link,2000);
+      for(const [label,value] of [["imagem",image],["link",link]]){
+        if(value){
+          try{const parsed=new URL(value);if(!["http:","https:"].includes(parsed.protocol))throw new Error();}
+          catch{return {ok:false,error:"O campo "+label+" precisa ser uma URL HTTP ou HTTPS válida."};}
+        }
+      }
+      payload.push({
+        name,plataform:platform,category:clean(row.category,100),price:clean(row.price,50),
+        image,link,description:clean(row.description,3000),sales,user_id:currentUser.id
+      });
+    }
+    const {data,error}=await db.from("Products").insert(payload).select("id");
+    if(error)return {ok:false,error:error.message};
+    await loadProducts();
+    return {ok:true,count:data?.length??payload.length};
+  };
   function makeProductCard(product){
     const card=document.createElement("article");card.className="product-card";
     const img=document.createElement("img");img.alt="";img.loading="lazy";
