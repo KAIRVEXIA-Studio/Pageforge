@@ -106,7 +106,7 @@ def main():
         fail("Missing required file: images.js")
         return 1
     image_source = image_script.read_text(encoding="utf-8")
-    for required in ("@huggingface/diffusers@0.0.1-preview.2", "prism-ml/bonsai-image-ternary-4B-mlx-2bit", "checkAvailability", "pipeline.dispose()", "A geração de imagens ainda não foi validada no Android"):
+    for required in ("@huggingface/diffusers@0.0.1-preview.2", "prism-ml/bonsai-image-ternary-4B-mlx-2bit", "checkAvailability", "pipeline.dispose()", "No Android, teste primeiro a compatibilidade WebGPU.", "checkImageCompatibility", "enable_model_cpu_offload"):
         if required not in image_source:
             fail(f"images.js: missing required image-generation configuration: {required}")
             return 1
