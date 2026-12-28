@@ -157,7 +157,7 @@ async function generateImage() {
   }
 }
 
-loadButton.addEventListener("click", () => loadImageModel().catch(() => {}));
+if (/Android/i.test(navigator.userAgent)) {\n  loadButton.disabled = true;\n  generateButton.disabled = true;\n  setStatus("Geração de imagens temporariamente indisponível no Android: compatibilidade do modelo atual ainda não foi validada. Nenhum arquivo será baixado.");\n}\n\nloadButton.addEventListener("click", () => loadImageModel().catch(() => {}));
 generateButton.addEventListener("click", generateImage);
 productSelect.addEventListener("focus", refreshProducts);
 unloadButton.addEventListener("click", async () => {
