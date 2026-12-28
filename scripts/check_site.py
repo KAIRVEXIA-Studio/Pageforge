@@ -2,6 +2,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 import re
 import sys
+import subprocess
+import tempfile
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -90,6 +92,30 @@ def check_html(path):
     return True
 
 
+def check_inline_scripts(path):
+    source = path.read_text(encoding="utf-8")
+    pattern = re.compile(r"<script\\b([^>]*)>([\\s\\S]*?)</script\\s*>", re.IGNORECASE)
+    for index, match in enumerate(pattern.finditer(source), start=1):
+        attributes, script = match.group(1), match.group(2)
+        if re.search(r"\\bsrc\\s*=", attributes, re.IGNORECASE):
+            continue
+        if re.search(r"application/ld\\+json", attributes, re.IGNORECASE) or not script.strip():
+            continue
+        temp_path = None
+        try:
+            with tempfile.NamedTemporaryFile(mode="w", suffix=".js", encoding="utf-8", delete=False) as handle:
+                handle.write(script)
+                temp_path = handle.name
+            result = subprocess.run(["node", "--check", temp_path], capture_output=True, text=True)
+            if result.returncode:
+                return fail(f"{path.name}: inline script {index} has a syntax error: {result.stderr.strip()}")
+        finally:
+            if temp_path:
+                Path(temp_path).unlink(missing_ok=True)
+    print(f"PASS: inline JavaScript in {path.name}")
+    return True
+
+
 def main():
     all_source = "\\n".join(path.read_text(encoding="utf-8") for path in HTML_FILES if path.exists())
     if re.search(r"service_role|sb_secret_", all_source, re.IGNORECASE):
@@ -143,7 +169,8 @@ def main():
             fail(f"Missing required JavaScript file: {script_name}")
             return 1
     results = [check_html(path) for path in HTML_FILES]
-    if all(results):
+    inline_results = [check_inline_scripts(path) for path in HTML_FILES]
+    if all(results) and all(inline_results):
         print("PASS: static site checks completed.")
         return 0
     return 1
