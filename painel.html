@@ -291,30 +291,38 @@ body:not(.authenticated) .layout,body:not(.authenticated) .settings-overlay{disp
 .ai-result-label{margin-top:22px}
 @media(max-width:620px){.ai-form{grid-template-columns:1fr}.ai-form .ai-full{grid-column:1}.ai-engine-head{display:block}.ai-result{min-height:190px}}
 
+.auth-switch{background:none;border:0;color:#a99cff;text-decoration:underline;cursor:pointer;font:inherit;padding:0}
 </style>
 </head>
 <body>
 <div class="ambient-bg" aria-hidden="true"><img id="backgroundFillImage" class="background-fill" alt=""><video id="backgroundFillVideo" class="background-fill" muted autoplay loop playsinline></video><img id="customBackgroundImage" alt=""><video id="customBackgroundVideo" muted autoplay loop playsinline></video></div>
 
 <div class="auth-gate" id="authGate">
-  <form class="auth-card" id="loginForm">
+  <div class="auth-card">
     <div class="brand" style="padding:0;margin-bottom:18px">Kair<span>vexia</span></div>
-    <h1>Central de Controle</h1>
-    <p>Entre com a conta administrativa para acessar seus produtos e configurações.</p>
-    <label for="loginEmail">E-mail<input id="loginEmail" type="email" autocomplete="username" required></label>
-    <label for="loginPassword">Senha<input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Sua senha do Kairvexia Studio"></label>
-    <button class="action" id="loginButton" type="submit">Entrar no painel</button>
-    <div class="auth-error" id="authMessage" role="status"></div>
-    <div style="height:1px;background:#292943;margin:18px 0"></div>
-    <h2 style="font-size:17px;margin:0 0 8px">Criar conta própria</h2>
-    <p style="font-size:12px;color:#a3a2bd;line-height:1.5">A conta terá um catálogo separado e não acessará os seus produtos nem suas configurações.</p>
-    <form id="signupForm">
-      <label for="signupEmail">E-mail da nova conta<input id="signupEmail" type="email" autocomplete="email" required></label>
-      <label for="signupPassword">Criar senha<input id="signupPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="Mínimo de 8 caracteres"></label>
-      <button class="action secondary" id="signupButton" type="submit" style="width:100%">Criar minha conta</button>
-      <div class="auth-error" id="signupMessage" role="status"></div>
-    </form>
-  </form>
+    <section id="loginPanel">
+      <h1>Entrar no Kairvexia</h1>
+      <p>Já tem uma conta? Entre para acessar seu painel.</p>
+      <form id="loginForm">
+        <label for="loginEmail">E-mail<input id="loginEmail" type="email" autocomplete="username" required></label>
+        <label for="loginPassword">Senha<input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Sua senha"></label>
+        <button class="action" id="loginButton" type="submit">Entrar no painel</button>
+        <div class="auth-error" id="authMessage" role="status"></div>
+      </form>
+      <p style="text-align:center;margin-top:20px">Ainda não tem conta? <button type="button" class="auth-switch" id="showSignup">Criar conta</button></p>
+    </section>
+    <section id="signupPanel" hidden>
+      <h1>Criar sua conta</h1>
+      <p>Seu catálogo será separado e privado. Você não verá os produtos de outras contas.</p>
+      <form id="signupForm">
+        <label for="signupEmail">Seu e-mail<input id="signupEmail" type="email" autocomplete="email" required></label>
+        <label for="signupPassword">Crie uma senha<input id="signupPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="Mínimo de 8 caracteres"></label>
+        <button class="action" id="signupButton" type="submit" style="width:100%">Criar minha conta</button>
+        <div class="auth-error" id="signupMessage" role="status"></div>
+      </form>
+      <p style="text-align:center;margin-top:20px">Já tem uma conta? <button type="button" class="auth-switch" id="showLogin">Fazer login</button></p>
+    </section>
+  </div>
 </div>
 
 <div class="layout">
@@ -993,6 +1001,14 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
     }finally{
       button.disabled=false;button.textContent="Entrar no painel";
     }
+  });
+  byId("showSignup").addEventListener("click",()=>{
+    byId("loginPanel").hidden=true;byId("signupPanel").hidden=false;
+    byId("signupEmail").focus();
+  });
+  byId("showLogin").addEventListener("click",()=>{
+    byId("signupPanel").hidden=true;byId("loginPanel").hidden=false;
+    byId("loginEmail").focus();
   });
   byId("signupForm").addEventListener("submit",async event=>{
     event.preventDefault();
