@@ -94,12 +94,12 @@ def check_html(path):
 
 def check_inline_scripts(path):
     source = path.read_text(encoding="utf-8")
-    pattern = re.compile(r"<script\\b([^>]*)>([\\s\\S]*?)</script\\s*>", re.IGNORECASE)
+    pattern = re.compile(r"<script\b([^>]*)>([\s\S]*?)</script\s*>", re.IGNORECASE)
     for index, match in enumerate(pattern.finditer(source), start=1):
         attributes, script = match.group(1), match.group(2)
-        if re.search(r"\\bsrc\\s*=", attributes, re.IGNORECASE):
+        if re.search(r"\bsrc\s*=", attributes, re.IGNORECASE):
             continue
-        if re.search(r"application/ld\\+json", attributes, re.IGNORECASE) or not script.strip():
+        if re.search(r"application/ld\+json", attributes, re.IGNORECASE) or not script.strip():
             continue
         temp_path = None
         try:
