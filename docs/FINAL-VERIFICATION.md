@@ -12,12 +12,13 @@
 ## Testes no navegador com a conta administrativa
 
 - [ ] Entrar com a conta autorizada.
-- [ ] Confirmar que outra conta autenticada não consegue abrir o painel.
+- [ ] Entrar com uma segunda conta e confirmar que ela acessa o próprio painel, sem visualizar ou alterar produtos da primeira conta.
 - [ ] Cadastrar um produto de teste.
 - [ ] Editar o produto e confirmar os dados após recarregar.
 - [ ] Excluir o produto de teste.
 - [ ] Conferir os contadores e a separação das quatro plataformas.
-- [ ] Salvar preferências visuais, recarregar e confirmar a sincronização.
+- [ ] Na conta administradora, salvar preferências visuais, recarregar e confirmar a sincronização na nuvem.
+- [ ] Em outra conta, salvar e restaurar preferências visuais localmente; confirmar que a interface informa que a sincronização entre dispositivos não está disponível para essa conta.
 - [ ] Enviar uma imagem de fundo e confirmar a persistência.
 - [ ] Enviar um vídeo de até 10 segundos, confirmar reprodução sem áudio e persistência.
 - [ ] Confirmar rejeição de mídia acima do limite de 50 MB e vídeo acima de 10 segundos.
