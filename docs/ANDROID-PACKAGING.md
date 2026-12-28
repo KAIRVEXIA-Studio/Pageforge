@@ -1,0 +1,47 @@
+# Android package strategy — Kairvexia Studio
+
+## Goal
+
+Offer two clear editions:
+
+- **Lite:** small Android app; AI models are not included.
+- **Complete:** one user-facing installation flow that installs the app and automatically provisions both local AI models, without asking the user to download each model manually.
+
+The current GitHub Pages site is a PWA, not an Android APK. The current AI modules download their dependencies and model weights at runtime from jsDelivr and Hugging Face. The browser cache is not a reliable substitute for an app-managed model store.
+
+## Important size and delivery constraints
+
+The current estimate is approximately 4.7 GB for the two model payloads (text + image); this must be re-measured from the exact pinned model revisions before release.
+
+A normal APK is not a suitable container for this payload. Google Play's documented delivery limits include:
+- up to 1.5 GB per Play Asset Delivery asset pack;
+- up to 4 GB combined for modules plus install-time asset packs;
+- up to 30 GB combined for on-demand or fast-follow asset packs.
+
+Therefore, a Complete edition distributed through Google Play should use an Android App Bundle and split the model payload into multiple asset packs. The app can request the packs automatically as part of the Complete setup flow, show one combined progress screen, verify checksums, and only then mark the AI package ready. The user should not need to navigate separate download buttons.
+
+For a direct APK download from the website, Play Asset Delivery is not available. A sideloaded build would need a separately hosted, app-managed model archive/download mechanism; it cannot honestly be described as all model bytes embedded in one ordinary APK. Do not publish a fake Complete APK that still downloads each model through the existing browser buttons.
+
+## Required implementation architecture
+
+1. **Native Android shell:** migrate the web UI into a Capacitor Android project, keeping the existing Supabase authentication and account-scoped data behavior.
+2. **Pinned model manifests:** pin exact model repository revisions, filenames, byte sizes, licenses, and SHA-256 checksums. Recalculate the 4.7 GB estimate from the manifest.
+3. **Model storage adapter:** store model files in app-private persistent storage or Play Asset Delivery locations. Do not rely on browser Cache API eviction behavior.
+4. **Text inference adapter:** configure Transformers.js to use local model files through its local-model path or a controlled fetch adapter and disable remote model fallback in Complete mode.
+5. **Image inference adapter:** verify Diffusers.js supports the same local-file loading approach before selecting the native storage integration. The current WebGPU-only experimental model must not be assumed to work on every Android device.
+6. **One setup flow:** show the total download size, Wi-Fi recommendation, free-space check, one progress indicator, pause/resume or safe retry, checksum verification, and clear failure recovery. Start only after explicit user confirmation.
+7. **Lite fallback:** keep the small app installable even if the device cannot run the image model. Explain capability before a user downloads several gigabytes.
+8. **Release validation:** build signed debug/release artifacts, install on a physical Android device, test login/catalog synchronization, test local text model, test image model on supported WebGPU hardware, restart/offline persistence, interrupted download recovery, and app update behavior.
+
+## Current state (2026-12-28)
+
+- Existing product is a GitHub Pages PWA with a service worker.
+- ai.js uses Transformers.js and downloads Qwen ONNX model files at runtime.
+- images.js uses Diffusers.js and downloads Bonsai Image model files at runtime; WebGPU is required.
+- No package.json, Capacitor configuration, Android project, Gradle wrapper, model asset packs, or signed APK/AAB currently exists in the repository.
+- The image generation path has not been validated end-to-end on a physical Android device.
+- The displayed 4.7 GB is an estimate, not a verified packaged size.
+
+## Release rule
+
+Do not label the Complete edition as ready until the Android app, bundled/managed model storage, and both inference paths have passed physical-device tests. Until then, the existing PWA remains the Lite web installation and the Complete Android build is in development.
