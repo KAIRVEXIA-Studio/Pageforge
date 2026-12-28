@@ -24,6 +24,7 @@ jobs:
       - name: Validate JavaScript syntax
         run: |-
           node --check ai.js
+          node --check campaigns.js
           node --check images.js
           node --check pwa.js
           node --check sw.js
