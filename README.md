@@ -33,6 +33,7 @@ Painel privado para organizar produtos e links de afiliados, com a primeira ferr
 - Planejador de campanhas: salva rascunhos por conta neste navegador, permite definir uma data planejada, copiar textos e exportar os planejamentos em JSON. Não publica nem agenda posts automaticamente; os dados ficam no armazenamento local do navegador.
 - Estúdio de Imagens IA experimental: geração local de imagens publicitárias com Diffusers.js e WebGPU; no Android, testa compatibilidade antes de oferecer o download grande.
 - Simulador de comissão: calcula comissão por venda, projeção para 7/30/90 dias, faturamento bruto e vendas necessárias para uma meta; salva cenários localmente e exporta CSV. Não consulta resultados reais das plataformas.
+- Importação e exportação do catálogo em CSV: backup dos produtos, prévia de até 100 registros, validação de URLs e campos, detecção de duplicados e gravação em lote na conta autenticada.
 
 ## IA local — gratuita
 

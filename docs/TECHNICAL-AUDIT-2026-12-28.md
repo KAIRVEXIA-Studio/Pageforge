@@ -79,3 +79,15 @@ Correção aplicada no commit `22ac1d649fe3d9fdcef24efe41834a470b7cf923`:
 - A checagem WebGPU no Android ainda precisa ser executada em um aparelho físico; passar nela não prova que a geração vai concluir.
 - O simulador de comissão usa somente valores inseridos pelo usuário e dados do catálogo. Não é relatório financeiro nem integração com as plataformas.
 - O APK Lite permanece dependente da conclusão da compilação e da validação do artefato.
+
+
+## Importação e exportação do catálogo
+
+- Exportação gera CSV com nome, plataforma, categoria, preço, imagem, descrição, link de afiliado e vendas.
+- Importação aceita CSV com cabeçalhos em português ou inglês, delimitador vírgula ou ponto e vírgula, até 1 MB e até 100 produtos válidos por arquivo.
+- O preview mostra quantidade válida, linhas ignoradas e exemplos antes de confirmar.
+- Valida nome, tamanho de campos, URLs HTTP/HTTPS e número inteiro de vendas; plataformas desconhecidas são classificadas como "Outra".
+- Detecta duplicados por nome e plataforma contra o catálogo da conta e dentro do próprio arquivo.
+- A gravação em lote usa uma função estreita no frontend que ignora qualquer user_id do CSV e define user_id a partir da sessão Supabase ativa; RLS continua sendo a barreira de autorização.
+- O CSV exportado protege células que poderiam ser interpretadas como fórmulas por planilhas.
+- A exportação/importação ainda precisa de teste manual com arquivos reais, incluindo descrições com vírgulas, aspas, quebras de linha e acentos. Os checks automáticos validam estrutura e sintaxe, não a experiência de importação ponta a ponta.
