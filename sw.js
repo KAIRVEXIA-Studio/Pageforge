@@ -1,4 +1,4 @@
-const CACHE_NAME = "kairvexia-shell-v6";
+const CACHE_NAME = "kairvexia-shell-v7";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -11,6 +11,7 @@ const APP_SHELL = [
   "./campaigns.js",
   "./reports.js",
   "./catalog-tools.js",
+  "./qr.js",
   "./icons/kairvexia.svg"
 ];
 
@@ -63,7 +64,8 @@ self.addEventListener("fetch", event => {
     url.pathname.endsWith("/images.js") ||
     url.pathname.endsWith("/campaigns.js") ||
     url.pathname.endsWith("/reports.js") ||
-    url.pathname.endsWith("/catalog-tools.js")
+    url.pathname.endsWith("/catalog-tools.js") ||
+    url.pathname.endsWith("/qr.js")
   ) {
     event.respondWith(
       fetch(request).then(response => {
