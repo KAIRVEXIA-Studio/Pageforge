@@ -42,7 +42,7 @@ Painel privado para organizar produtos e links de afiliados, com a primeira ferr
 - O texto do produto e as instruções são processados localmente pelo modelo; não há chave de provedor nem chamada paga de IA nesta etapa.
 - O modelo é pequeno: resultados podem ser lentos ou imprecisos. Revise sempre antes de publicar.
 - O módulo de imagens usa Diffusers.js e o modelo Bonsai Image (aprox. 3,9 GB, Apache-2.0), executado com WebGPU.
-- Como o modelo atual é baseado em MLX e não foi validado no Android, a geração de imagens fica bloqueada em aparelhos Android para evitar um download grande sem garantia de funcionamento. Em outros navegadores, continua experimental e exige WebGPU compatível.
+- A biblioteca oficial Diffusers.js lista o Bonsai como modelo suportado e executa checkpoints MLX no navegador via WebGPU; isso corrige a hipótese antiga de que o formato MLX, por si só, impediria uso fora da Apple. No Android, agora existe um teste de compatibilidade sem download e uma confirmação explícita antes do download de 3,9 GB. Mesmo assim, memória e estabilidade ainda precisam ser validadas em aparelhos reais.
 
 ## O que ainda não está implementado
 

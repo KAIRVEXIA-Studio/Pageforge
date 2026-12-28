@@ -31,7 +31,7 @@
 - Modelo pequeno: qualidade e consistência inferiores a modelos grandes hospedados.
 - Download inicial pesado e inferência dependente da memória, GPU, CPU e navegador.
 - Alguns dispositivos não suportarão WebGPU; fallback WASM pode ser muito lento.
-- Geração de imagem/vídeo não incluída.
+- Vídeo por IA ainda não está integrado. A geração de imagens existe em módulo separado e permanece experimental.
 - Não existe histórico persistente de conversas nem armazenamento de resultados no Supabase.
 - A disponibilidade de CDN e do repositório do modelo depende de conexão externa.
 
@@ -68,6 +68,6 @@
 ### Testes pendentes
 
 - Confirmar import e carregamento do modelo no Chrome/Edge desktop com WebGPU.
-- Testar a checagem de disponibilidade e a geração no Poco X7 Pro; não presumir compatibilidade apenas pelo suporte nominal a WebGPU.
+- Executar o teste sem download no Poco X7 Pro e, se passar, decidir conscientemente se vale baixar os 3,9 GB. O teste não mede a memória gráfica livre e não prova que a geração terminará.
 - Medir memória, tempo de download, tempo por imagem, temperatura e estabilidade.
 - Conferir resultado em diferentes proporções e fidelidade de produtos reais antes de habilitar dimensões maiores.

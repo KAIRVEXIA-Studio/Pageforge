@@ -24,7 +24,7 @@ For a direct APK download from the website, Play Asset Delivery is not available
 
 ## Android image-model compatibility finding (2026-12-28)
 
-The current image model, `prism-ml/bonsai-image-ternary-4B-mlx-2bit`, is not a verified Android target. Its model card describes an MLX 2-bit deployment for Apple Silicon (Mac/iPhone/iPad). Diffusers.js can load this model in browser/WebGPU demos, but that does not establish support in Android System WebView or the target phone's GPU/runtime. Do not bundle it in a Complete Android release until a physical Android test proves it works.
+The current image model, prism-ml/bonsai-image-ternary-4B-mlx-2bit, is not yet a verified Android target. The official Diffusers.js project now lists Bonsai as a supported checkpoint and states that it loads model formats including MLX directly in browser/WebGPU pipelines. This corrects the earlier assumption that MLX format alone made the model Apple-only. However, official browser support does not establish stable execution in Android System WebView or on a specific mobile GPU. The site now runs a no-download WebGPU/model availability check on Android and, only if it passes, asks for explicit confirmation before a roughly 3.9 GB download. It uses CPU device mapping and model CPU offload to reduce GPU memory pressure. These measures do not reveal free GPU memory or guarantee successful generation. Do not bundle it in a Complete Android release until a physical Android test proves it works.
 
 A community Android experiment surfaced during research uses SD-Turbo with ONNX Runtime WebGPU in a single APK, but its published weights are under a Stability AI non-commercial research license. This is not an acceptable default for a product that may later charge users. Treat it as a technical proof-of-concept only, not a model recommendation.
 
@@ -47,9 +47,9 @@ Diffusers.js also lists DreamLite Mobile, but the surfaced model card states CC 
 
 - Existing product is a GitHub Pages PWA with a service worker.
 - ai.js uses Transformers.js and downloads Qwen ONNX model files at runtime.
-- images.js uses Diffusers.js and downloads Bonsai Image model files at runtime; WebGPU is required.
+- images.js uses Diffusers.js and downloads Bonsai Image model files at runtime; WebGPU is required. Android now has a no-download compatibility preflight and an explicit confirmation before the large download, but still requires physical-device validation.
 - No package.json, Capacitor configuration, Android project, Gradle wrapper, model asset packs, or signed APK/AAB currently exists in the repository.
-- The image generation path has not been validated end-to-end on a physical Android device.
+- The image generation path has not been validated end-to-end on a physical Android device. A browser-side preflight now checks WebGPU and model buffer requirements without downloading the full weights; passing it is not proof of sufficient free memory or thermal stability.
 - The displayed 4.7 GB is an estimate, not a verified packaged size.
 - Android Lite build workflow: `.github/workflows/android-lite.yml`. It prepares a local web bundle, generates the Capacitor Android project, and uploads a debug APK artifact if the build succeeds. Debug APK is for testing, not Play Store release.
 - The first build attempt stopped during Android SDK setup because the older setup action requested the removed `tools` package. The workflow was corrected to setup-android v4 and explicit platform SDK installation; the corrected run still needs to pass before an APK can be shared.

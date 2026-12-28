@@ -61,6 +61,14 @@ A inferência acontece no navegador. O texto do produto e o prompt não são env
 
 - O primeiro download é grande (aprox. 3,9 GB); o cache do navegador pode reutilizar arquivos posteriormente.
 - WebGPU, memória gráfica, limites de buffer e suporte do navegador variam. Um aparelho pode falhar na verificação ou ficar sem memória mesmo com WebGPU presente.
-- A interface não oferece fallback para CPU: geração por WASM seria impraticável para este modelo.
+- Não existe geração completa por CPU/WASM. Em Android, o carregamento usa device_map: cpu e enable_model_cpu_offload() para reduzir a memória gráfica; a inferência ainda depende de WebGPU.
 - A etapa é experimental e precisa de testes reais em celulares e computadores antes de ser considerada estável.
 - Não inserir texto, marcas ou especificações falsas em criativos; revisar o resultado e a fidelidade ao produto antes de publicar.
+
+### Verificação móvel atualizada
+
+- O Android não inicia o download automaticamente: primeiro executa uma verificação WebGPU/modelo sem baixar os pesos.
+- Se o teste passar, a interface libera um botão separado e pede confirmação explícita antes do download de aproximadamente 3,9 GB.
+- A verificação consulta suporte WebGPU e limites de buffer, mas não mede memória gráfica livre nem garante geração sem falhas.
+- Em Android, o carregamento usa device_map: cpu e ativa CPU offload antes da primeira geração para reduzir o uso simultâneo de memória GPU.
+- A geração continua experimental até ser concluída em aparelho físico. O usuário pode cancelar antes de baixar os pesos.
