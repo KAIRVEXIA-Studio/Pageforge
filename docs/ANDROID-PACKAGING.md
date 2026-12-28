@@ -51,6 +51,8 @@ Diffusers.js also lists DreamLite Mobile, but the surfaced model card states CC 
 - No package.json, Capacitor configuration, Android project, Gradle wrapper, model asset packs, or signed APK/AAB currently exists in the repository.
 - The image generation path has not been validated end-to-end on a physical Android device.
 - The displayed 4.7 GB is an estimate, not a verified packaged size.
+- Android Lite build workflow: `.github/workflows/android-lite.yml`. It prepares a local web bundle, generates the Capacitor Android project, and uploads a debug APK artifact if the build succeeds. Debug APK is for testing, not Play Store release.
+- The first build attempt stopped during Android SDK setup because the older setup action requested the removed `tools` package. The workflow was corrected to setup-android v4 and explicit platform SDK installation; the corrected run still needs to pass before an APK can be shared.
 
 ## Release rule
 
