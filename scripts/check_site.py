@@ -58,6 +58,9 @@ def check_html(path):
         if "authenticated: !!currentUser?.id" not in source:
             fail("painel.html: AI must be available to every authenticated account")
             return False
+        if "window.kairvexiaBulkInsertProducts" not in source or "user_id:currentUser.id" not in source:
+            fail("painel.html: bulk import must bind rows to the authenticated UID")
+            return False
         if "products: currentUser?.id ? products.map" not in source:
             fail("painel.html: AI must receive only the active account's loaded products")
             return False
