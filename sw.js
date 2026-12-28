@@ -5,7 +5,9 @@ const APP_SHELL = [
   "./painel.html",
   "./offline.html",
   "./manifest.webmanifest",
-  "./pwa.js",\n  "./ai.js",\n  "./images.js",
+  "./pwa.js",
+  "./ai.js",
+  "./images.js",\n  "./ai.js",\n  "./images.js",
   "./icons/kairvexia.svg"
 ];
 
