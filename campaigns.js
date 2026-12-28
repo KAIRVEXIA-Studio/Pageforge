@@ -213,4 +213,4 @@ function initCampaignStudio(){
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initCampaignStudio,{once:true});else initCampaignStudio();
 
-export { parseContentPackage };
+export { parseContentPackage, buildPackagePrompt };
