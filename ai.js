@@ -20,6 +20,50 @@ function setStatus(message, isError = false) {
   status.style.color = isError ? "#ffaaa1" : "#ffc0b8";
 }
 
+function formatBytes(bytes) {
+  if (!Number.isFinite(bytes) || bytes < 0) return "desconhecido";
+  const units = ["B", "KB", "MB", "GB"];
+  let value = bytes;
+  let unit = 0;
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024;
+    unit++;
+  }
+  return value.toFixed(unit >= 2 ? 2 : 0) + " " + units[unit];
+}
+
+function updateDownloadProgress(event) {
+  if (!event || typeof event !== "object") return;
+  if (event.status === "progress_total" && Number.isFinite(event.progress)) {
+    const percent = Math.max(0, Math.min(100, Math.round(event.progress)));
+    setStatus("Baixando e preparando a IA: " + percent + "% concluído. Não feche o aplicativo.");
+    return;
+  }
+  if (event.status === "progress") {
+    const file = event.file || event.name || "arquivo do modelo";
+    if (Number.isFinite(event.loaded) && Number.isFinite(event.total) && event.total > 0) {
+      const percent = Math.max(0, Math.min(100, Math.round((event.loaded / event.total) * 100)));
+      setStatus("Baixando " + file + ": " + percent + "%. Mantenha o aplicativo aberto.");
+    } else {
+      setStatus("Baixando " + file + ". Mantenha o aplicativo aberto.");
+    }
+  }
+}
+
+async function reportStorageAvailability() {
+  try {
+    if (navigator.storage?.persist) await navigator.storage.persist();
+    if (!navigator.storage?.estimate) return;
+    const estimate = await navigator.storage.estimate();
+    if (Number.isFinite(estimate.quota) && Number.isFinite(estimate.usage)) {
+      const available = Math.max(0, estimate.quota - estimate.usage);
+      setStatus("Espaço estimado disponível no navegador: " + formatBytes(available) + ". Preparando o download da IA (arquivo principal de aproximadamente 786 MB)...");
+    }
+  } catch (error) {
+    console.warn("Kairvexia: não foi possível consultar o espaço do navegador.", error);
+  }
+}
+
 function refreshProductOptions() {
   const context = window.kairvexiaAIContext?.();
   if (!context?.authenticated) return;
@@ -44,8 +88,9 @@ async function loadModel() {
   loadingPromise = (async () => {
     let loadingStage = "carregar a biblioteca de IA";
     loadButton.disabled = true;
-    setStatus("Preparando a biblioteca e baixando o modelo. Isso pode levar alguns minutos...");
+    setStatus("Preparando a biblioteca e verificando o armazenamento...");
     try {
+      await reportStorageAvailability();
       if (!pipelineFactory) {
         loadingStage = "baixar a biblioteca Transformers.js pelo CDN";
         const library = await import(LIBRARY_URL);
@@ -60,27 +105,28 @@ async function loadModel() {
       if (navigator.gpu) {
         try {
           setStatus("Inicializando o modelo com aceleração gráfica (WebGPU)...");
-          generator = await pipelineFactory("text-generation", MODEL_ID, { ...options, device: "webgpu" });
+          generator = await pipelineFactory("text-generation", MODEL_ID, { ...options, device: "webgpu", progress_callback: updateDownloadProgress });
         } catch (gpuError) {
           console.warn("WebGPU indisponível para este modelo; tentando WASM.", gpuError);
           setStatus("Aceleração gráfica indisponível. Tentando execução por CPU/WASM...");
           loadingStage = "inicializar o modelo em CPU/WASM e baixar os arquivos necessários";
-          generator = await pipelineFactory("text-generation", MODEL_ID, { ...options, device: "wasm" });
+          generator = await pipelineFactory("text-generation", MODEL_ID, { ...options, device: "wasm", progress_callback: updateDownloadProgress });
         }
       } else {
         setStatus("Este navegador não oferece WebGPU. Preparando execução por CPU/WASM...");
         loadingStage = "baixar e inicializar o modelo em CPU/WASM";
-        generator = await pipelineFactory("text-generation", MODEL_ID, { ...options, device: "wasm" });
+        generator = await pipelineFactory("text-generation", MODEL_ID, { ...options, device: "wasm", progress_callback: updateDownloadProgress });
       }
 
       generateButton.disabled = false;
       unloadButton.disabled = false;
       loadButton.textContent = "IA ativada";
-      setStatus("IA local pronta. Seus prompts são processados neste dispositivo.");
+      setStatus("IA local pronta. Seus prompts são processados neste dispositivo e os arquivos ficam no cache do navegador.");
       return generator;
     } catch (error) {
       generator = null;
-      setStatus("Falha ao " + loadingStage + ": " + (error?.message || "erro desconhecido") + ". Tente novamente em Wi-Fi estável e confira o espaço livre do navegador.", true);
+      const detail = error?.message || "erro desconhecido";
+      setStatus("Não foi possível concluir: " + loadingStage + ". " + detail + " Seus arquivos incompletos podem não ter sido salvos. Tente novamente com Wi-Fi estável, mantenha o app aberto e confira o armazenamento disponível.", true);
       throw error;
     } finally {
       loadingPromise = null;
