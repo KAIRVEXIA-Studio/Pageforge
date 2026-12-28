@@ -2,7 +2,7 @@
    Os rascunhos são armazenados localmente e separados pelo UID autenticado.
    Não publica em redes sociais nem envia dados para serviços externos. */
 const $c = id => document.getElementById(id);
-const state = { package: null, campaigns: [] };
+const state = { package: null, campaigns: [], generating: false };
 function userContext(){
   try { return window.kairvexiaAIContext?.() || null; } catch { return null; }
 }
@@ -151,7 +151,7 @@ function initCampaignStudio(){
     }
     const button=$c("generateContent"),oldLabel=button.textContent;
     if(!window.kairvexiaTextModelLoaded?.() && !confirm("A IA de texto será carregada agora. No primeiro uso, o download pode ultrapassar 786 MB e exige internet e espaço livre. Continuar?"))return;
-    button.disabled=true;button.textContent="✦ Preparando a IA...";
+    state.generating=true;button.disabled=true;button.textContent="✦ Preparando a IA...";
     $c("contentStatus").textContent="Carregando o modelo local e criando seu pacote. O primeiro uso pode demorar.";
     try{
       const raw=await window.kairvexiaGenerateMarketingText(buildPackagePrompt(p),620);
@@ -159,7 +159,7 @@ function initCampaignStudio(){
       $c("contentCaption").value=pkg.caption;$c("contentShort").value=pkg.short;$c("contentVideo").value=pkg.video;$c("contentHashtags").value=pkg.hashtags;
       $c("contentOutputPanel").hidden=false;$c("contentStatus").textContent="Pacote criado pela IA local. Revise preço, condições e texto antes de publicar.";
     }catch(error){$c("contentStatus").textContent=error?.message||"Não foi possível gerar o pacote. Verifique se a IA terminou de carregar.";}
-    finally{button.disabled=false;button.textContent=oldLabel;}
+    finally{state.generating=false;button.disabled=false;button.textContent=oldLabel;}
   });
   $c("clearContent").addEventListener("click",()=>{$c("contentExtra").value="";$c("contentOutputPanel").hidden=true;state.package=null;});
   $c("copyAllContent").addEventListener("click",async()=>{$c("contentStatus").textContent=await copyText(packageText(readPackage()))?"Pacote copiado!":"Não foi possível copiar automaticamente.";});
@@ -168,6 +168,7 @@ function initCampaignStudio(){
   $c("exportCampaigns").addEventListener("click",()=>downloadText("kairvexia-campanhas.json",JSON.stringify(state.campaigns,null,2)));
   document.querySelectorAll('[data-section="campanhas"],[data-section="conteudo"]').forEach(b=>b.addEventListener("click",()=>{productOptions();loadCampaigns();}));
   document.addEventListener("kairvexia:products-updated",productOptions);
+  window.addEventListener("kairvexia:ai-status",event=>{if(state.generating&&event.detail?.message)$c("contentStatus").textContent=event.detail.message;});
   window.addEventListener("storage",event=>{if(event.key===storageKey())loadCampaigns();});
   productOptions();loadCampaigns();
 }
