@@ -53,7 +53,13 @@ def check_html(path):
             fail("painel.html: AI Studio section or ai.js module is missing")
             return False
         if "window.kairvexiaAIContext" not in source:
-            fail("painel.html: AI product context must be exposed through the admin-checked bridge")
+            fail("painel.html: AI product context bridge is missing")
+            return False
+        if "authenticated: !!currentUser?.id" not in source:
+            fail("painel.html: AI must be available to every authenticated account")
+            return False
+        if "products: currentUser?.id ? products.map" not in source:
+            fail("painel.html: AI must receive only the active account's loaded products")
             return False
         missing_sections = sorted(set(parser.nav_targets) - parser.section_ids)
         if missing_sections:
