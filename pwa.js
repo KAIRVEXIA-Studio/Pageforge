@@ -1,7 +1,9 @@
 (() => {
   const base = new URL("./", window.location.href);
 
-  if ("serviceWorker" in navigator) {
+  const isNativeApp = Boolean(window.Capacitor?.isNativePlatform?.());
+
+  if (!isNativeApp && "serviceWorker" in navigator) {
     const hadController = Boolean(navigator.serviceWorker.controller);
     let refreshing = false;
 
@@ -24,6 +26,8 @@
       }
     });
   }
+
+  if (isNativeApp) return;
 
   let installPrompt = null;
   const button = document.createElement("button");
