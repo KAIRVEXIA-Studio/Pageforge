@@ -292,6 +292,16 @@ body:not(.authenticated) .layout,body:not(.authenticated) .settings-overlay{disp
 @media(max-width:620px){.ai-form{grid-template-columns:1fr}.ai-form .ai-full{grid-column:1}.ai-engine-head{display:block}.ai-result{min-height:190px}}
 
 .auth-switch{background:none;border:0;color:#a99cff;text-decoration:underline;cursor:pointer;font:inherit;padding:0}
+
+/* Estúdio de imagens IA */
+.ai-image-panel{border-color:rgba(255,117,104,.3)}
+.ai-image-form{display:grid;gap:12px}
+.ai-image-form label{display:grid;gap:7px;color:#d9d6eb;font-size:12px;font-weight:700}
+.ai-image-form select,.ai-image-form textarea{width:100%;padding:12px;border:1px solid #393653;border-radius:10px;background:#171727;color:#fff;font:inherit}
+.ai-image-form textarea{min-height:92px;resize:vertical}
+.ai-image-output{display:block;width:min(100%,512px);height:auto;margin:18px auto 0;border:1px solid rgba(255,117,104,.25);border-radius:14px;background:#10101a}
+.ai-image-output[hidden]{display:none}
+
 </style>
 </head>
 <body>
@@ -477,7 +487,19 @@ body:not(.authenticated) .layout,body:not(.authenticated) .settings-overlay{disp
       <textarea id="aiResult" class="ai-result" maxlength="12000" placeholder="O conteúdo gerado aparecerá aqui." spellcheck="true"></textarea>
       <div class="ai-engine-status" id="aiResultStatus" role="status"></div>
     </div>
-    <div class="notice">Nesta primeira etapa, a IA gera somente textos e roteiros. Imagens e vídeos ainda não são gerados. Nenhuma publicação ou alteração no catálogo é feita automaticamente.</div>
+    <div class="panel ai-image-panel">
+      <div class="ai-engine-head"><div><h2>Estúdio de Imagens IA</h2><p class="sub">Crie imagens publicitárias diretamente no navegador, sem API paga. O modelo usa WebGPU e precisa de um dispositivo compatível.</p></div><span class="tag">Gratuito • local • experimental</span></div>
+      <div class="ai-model-note"><strong>Importante:</strong> o modelo Bonsai Image exige WebGPU e o primeiro download é de aproximadamente 3,9 GB. Antes do download, o site verifica se o dispositivo atende aos requisitos. Recomendamos Wi-Fi, espaço livre e manter a página aberta. Não funciona em todos os celulares.</div>
+      <div class="ai-engine-status" id="aiImageStatus" role="status">Modelo de imagens ainda não carregado. A verificação e o download só começam quando você solicitar.</div>
+      <div class="actions"><button class="action" id="aiImageLoadButton" type="button">Verificar e carregar modelo</button><button class="action secondary" id="aiImageUnloadButton" type="button" disabled>Descarregar modelo</button></div>
+      <div class="ai-image-form">
+        <label>Produto do catálogo<select id="aiImageProductSelect"><option value="">Nenhum produto selecionado</option></select></label>
+        <label>Como deve ser a imagem?<textarea id="aiImagePrompt" maxlength="1200" placeholder="Ex.: produto em uma mesa minimalista, iluminação de estúdio, fundo bege elegante..."></textarea></label>
+        <div class="actions"><button class="action" id="aiImageGenerateButton" type="button" disabled>Gerar imagem</button><button class="action secondary" id="aiImageDownloadButton" type="button" disabled>Baixar imagem</button></div>
+      </div>
+      <img id="aiImageOutput" class="ai-image-output" alt="Imagem publicitária gerada pela IA" hidden>
+    </div>
+    <div class="notice">A geração de imagens está em fase experimental. A IA de textos continua independente. Nenhuma publicação ou alteração no catálogo é feita automaticamente.</div>
   </section>
 
   <section id="campanhas" class="section">
@@ -1056,6 +1078,7 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
 </script>
 
 <script type="module" src="./ai.js"></script>
+<script type="module" src="./images.js"></script>
 
 </body>
 </html>
