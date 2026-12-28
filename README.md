@@ -38,7 +38,7 @@ Painel privado para organizar produtos e links de afiliados, com a primeira ferr
 - Campanhas agendadas e relatórios reais de cliques, vendas e comissões.
 - Geração de imagens e vídeos por IA.
 - Provedor remoto de IA ou modelo maior (será opcional e sujeito a orçamento).
-- Múltiplas contas e permissões por usuário.
+- Permissões administrativas avançadas e funções compartilhadas entre contas.
 
 ## Tecnologias e dados
 
