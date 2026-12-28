@@ -129,7 +129,8 @@ async function loadImageModel() {
       throw error;
     } finally {
       loadingPromise = null;
-      loadButton.disabled = !!pipeline;
+      loadButton.disabled = !!pipeline || (isAndroid && !mobileCompatibilityChecked);
+      if (!pipeline && isAndroid) loadButton.textContent = "Baixar modelo (aprox. 3,9 GB)";
     }
   })();
   return loadingPromise;
