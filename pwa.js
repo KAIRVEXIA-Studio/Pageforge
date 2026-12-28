@@ -1,9 +1,27 @@
 (() => {
   const base = new URL("./", window.location.href);
+
   if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register(new URL("sw.js", base), { scope: base.pathname })
-        .catch(error => console.warn("Kairvexia: não foi possível ativar o modo offline.", error));
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    let refreshing = false;
+
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (hadController && !refreshing) {
+        refreshing = true;
+        window.location.reload();
+      }
+    });
+
+    window.addEventListener("load", async () => {
+      try {
+        const registration = await navigator.serviceWorker.register(
+          new URL("sw.js", base),
+          { scope: base.pathname, updateViaCache: "none" }
+        );
+        await registration.update();
+      } catch (error) {
+        console.warn("Kairvexia: não foi possível atualizar o aplicativo.", error);
+      }
     });
   }
 
@@ -19,21 +37,33 @@
     background: "linear-gradient(110deg,#b94f4a,#9367ff)", boxShadow: "0 8px 28px rgba(0,0,0,.35)",
     cursor: "pointer", display: "none"
   });
+
   document.addEventListener("DOMContentLoaded", () => document.body.append(button));
 
-  const standalone = () => window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-  const showButton = () => { if (!standalone()) button.style.display = "block"; };
+  const standalone = () =>
+    window.matchMedia("(display-mode: standalone)").matches ||
+    window.navigator.standalone === true;
+
+  const showButton = () => {
+    if (!standalone()) button.style.display = "block";
+  };
+
   window.addEventListener("beforeinstallprompt", event => {
     event.preventDefault();
     installPrompt = event;
     showButton();
   });
+
   window.addEventListener("appinstalled", () => {
     installPrompt = null;
     button.style.display = "none";
   });
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", showButton);
-  else showButton();
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", showButton);
+  } else {
+    showButton();
+  }
 
   button.addEventListener("click", async () => {
     if (installPrompt) {
@@ -43,9 +73,10 @@
       if (standalone()) button.style.display = "none";
       return;
     }
+
     const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
     alert(isIOS
       ? 'Para instalar: toque em Compartilhar e depois em “Adicionar à Tela de Início”.'
-      : 'No Chrome, abra o menu ⋮ e escolha “Instalar app” ou “Adicionar à tela inicial”. Se a opção ainda não aparecer, aguarde a publicação e recarregue o site.');
+      : 'No Chrome, abra o menu ⋮ e escolha “Instalar app” ou “Adicionar à tela inicial”. Se a opção ainda não aparecer, confira se o site terminou de atualizar e recarregue a página.');
   });
 })();
