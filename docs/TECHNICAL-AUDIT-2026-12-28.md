@@ -22,7 +22,7 @@ O site continua sendo uma aplicação web/PWA funcional. A edição Android Lite
 
 - **GitHub Actions — Site checks:** execução 69, concluída com sucesso. A verificação estrutural e as verificações de sintaxe JavaScript passaram.
 - **Android Lite — primeira tentativa:** falhou antes da instalação das dependências do app, durante a configuração do SDK Android. A causa identificada foi a ação antiga tentando instalar o pacote obsoleto `tools`, removido do repositório oficial do Android SDK.
-- **Correção da automação Android:** atualizada para `android-actions/setup-android@v4`, com `platform-tools` e instalação explícita da plataforma Android 36/build-tools 36.0.0. A execução corrigida precisa concluir antes de declarar o APK construído.
+- **Correção da automação Android:** atualizada para `android-actions/setup-android@v4`, com `platform-tools` e instalação explícita da plataforma Android 36/build-tools 36.0.0. A nova execução #12 está em andamento; ainda não há APK para compartilhar.
 - **Supabase:** a auditoria de issues reportou um aviso de segurança: proteção contra senhas vazadas desativada. Os checks de segurança, desempenho e saúde foram executados; nenhum outro finding foi retornado nessa consulta.
 
 ## Limitações que permanecem
@@ -32,6 +32,7 @@ O site continua sendo uma aplicação web/PWA funcional. A edição Android Lite
 - **Modelo de imagens:** Bonsai é publicado como modelo MLX voltado ao ecossistema Apple. A existência de uma demo WebGPU no navegador não prova funcionamento em Android System WebView. Por isso, o app não deve baixar esse modelo no Android.
 - **Licenciamento:** DreamLite Mobile tem licença CC BY-NC 4.0; o protótipo comunitário SD-Turbo Android também tem restrição não comercial. Nenhum deles foi adotado, pois o produto pode vir a ser comercial.
 - **Modelo de texto:** continua carregado sob demanda por Transformers.js a partir de CDN/Hugging Face; não está embutido no APK Lite.
+- **Reprodutibilidade do build:** as versões diretas do Capacitor estão fixadas no `package.json`, mas ainda falta gerar e versionar um `package-lock.json` para fixar também as dependências transitivas antes de uma distribuição estável.
 - **Testes físicos:** ainda faltam testes em aparelho Android real, incluindo login, sincronização, retomada após interrupção, armazenamento persistente, consumo de memória/temperatura e WebGPU.
 - **Supabase:** a proteção contra senhas vazadas precisa ser ativada nas configurações de Auth do projeto; a auditoria identificou o aviso, mas não alterei essa configuração automaticamente.
 
@@ -42,7 +43,8 @@ O site continua sendo uma aplicação web/PWA funcional. A edição Android Lite
 3. Fixar revisões, arquivos, bytes e SHA-256 dos dois modelos.
 4. Implementar armazenamento persistente e provisionamento automático com uma única tela de progresso.
 5. Testar no Poco X7 Pro e em pelo menos um aparelho Android de referência.
-6. Só então gerar uma edição Complete, assinar o APK/AAB e publicar os dois downloads.
+6. Gerar e versionar o `package-lock.json`.
+7. Só então gerar uma edição Complete, assinar o APK/AAB e publicar os dois downloads.
 
 ## Conclusão
 
