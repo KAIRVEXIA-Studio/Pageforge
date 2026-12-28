@@ -120,6 +120,9 @@ function renderCampaigns(){
       document.querySelector('[data-section="conteudo"]')?.click();
       productOptions();$c("contentProduct").value=String(item.productId||"");
       $c("contentChannel").value=item.channel||"Instagram";
+      $c("contentGoal").value=item.goal||"offer";
+      $c("contentTone").value=item.tone||"direct";
+      $c("contentExtra").value=item.extra||"";
       $c("contentCaption").value=item.caption||"";$c("contentShort").value=item.short||"";
       $c("contentVideo").value=item.video||"";$c("contentHashtags").value=item.hashtags||"";
       $c("contentCampaignDate").value=item.date||"";
@@ -170,7 +173,7 @@ function initCampaignStudio(){
     $c("contentStatus").textContent="Carregando o modelo local e criando seu pacote. O primeiro uso pode demorar.";
     try{
       const raw=await window.kairvexiaGenerateMarketingText(buildPackagePrompt(p),620);
-      const pkg=parseContentPackage(raw);state.editingCampaignId=null;$c("saveContentCampaign").textContent="Salvar como campanha";state.package={...pkg,productId:p.id,productName:p.name,channel:$c("contentChannel").value,createdAt:new Date().toISOString()};
+      const pkg=parseContentPackage(raw);state.editingCampaignId=null;$c("saveContentCampaign").textContent="Salvar como campanha";state.package={...pkg,productId:p.id,productName:p.name,channel:$c("contentChannel").value,goal:$c("contentGoal").value,tone:$c("contentTone").value,extra:safeText($c("contentExtra").value),createdAt:new Date().toISOString()};
       $c("contentCaption").value=pkg.caption;$c("contentShort").value=pkg.short;$c("contentVideo").value=pkg.video;$c("contentHashtags").value=pkg.hashtags;
       $c("contentOutputPanel").hidden=false;$c("contentStatus").textContent="Pacote criado pela IA local. Revise preço, condições e texto antes de publicar.";
     }catch(error){$c("contentStatus").textContent=error?.message||"Não foi possível gerar o pacote. Verifique se a IA terminou de carregar.";}
@@ -183,6 +186,7 @@ function initCampaignStudio(){
   $c("exportCampaigns").addEventListener("click",()=>downloadText("kairvexia-campanhas.json",JSON.stringify(state.campaigns,null,2)));
   document.querySelectorAll('[data-section="campanhas"],[data-section="conteudo"]').forEach(b=>b.addEventListener("click",()=>{productOptions();loadCampaigns();}));
   document.addEventListener("kairvexia:products-updated",productOptions);
+  window.addEventListener("kairvexia:account-changed",()=>{state.package=null;state.editingCampaignId=null;$c("contentOutputPanel").hidden=true;$c("saveContentCampaign").textContent="Salvar como campanha";productOptions();loadCampaigns();});
   window.addEventListener("kairvexia:ai-status",event=>{if(state.generating&&event.detail?.message)$c("contentStatus").textContent=event.detail.message;});
   window.addEventListener("storage",event=>{if(event.key===storageKey())loadCampaigns();});
   productOptions();loadCampaigns();
