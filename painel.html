@@ -305,6 +305,15 @@ body:not(.authenticated) .layout,body:not(.authenticated) .settings-overlay{disp
     <label for="loginPassword">Senha<input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Sua senha do Kairvexia Studio"></label>
     <button class="action" id="loginButton" type="submit">Entrar no painel</button>
     <div class="auth-error" id="authMessage" role="status"></div>
+    <div style="height:1px;background:#292943;margin:18px 0"></div>
+    <h2 style="font-size:17px;margin:0 0 8px">Criar conta própria</h2>
+    <p style="font-size:12px;color:#a3a2bd;line-height:1.5">A conta terá um catálogo separado e não acessará os seus produtos nem suas configurações.</p>
+    <form id="signupForm">
+      <label for="signupEmail">E-mail da nova conta<input id="signupEmail" type="email" autocomplete="email" required></label>
+      <label for="signupPassword">Criar senha<input id="signupPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="Mínimo de 8 caracteres"></label>
+      <button class="action secondary" id="signupButton" type="submit" style="width:100%">Criar minha conta</button>
+      <div class="auth-error" id="signupMessage" role="status"></div>
+    </form>
   </form>
 </div>
 
@@ -840,23 +849,22 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
     byId("authGate").hidden=connected;
     byId("connectionStatus").textContent=connected?"● Supabase conectado":"● Desconectado";
     byId("accountStatus").style.display=connected?"inline-flex":"none";
-    byId("accountStatus").textContent=connected?"Administrador autorizado":"";
+    byId("accountStatus").textContent=connected?(currentUser?.id===ADMIN_USER_ID?"Administrador":"Conta individual"):"";
   }
   async function handleSession(session){
     const user=session?.user||null;
-    if(user && user.id!==ADMIN_USER_ID){
-      await db.auth.signOut();
-      currentUser=null;setConnected(false);
-      message("authMessage","Esta conta não tem autorização para acessar o painel.",true);
-      return;
-    }
     const nextUserId=user?.id||null;
     const activeUserId=currentUser?.id||null;
     if(sessionInitialized&&nextUserId===activeUserId)return;
     sessionInitialized=true;
     currentUser=user;
     setConnected(!!user);
-    if(user){ await loadProducts(); if(window.kairvexiaLoadCloudAppearance) await window.kairvexiaLoadCloudAppearance(); }
+    if(user){
+      await loadProducts();
+      // As preferências globais e os arquivos de aparência continuam exclusivos do administrador.
+      if(user.id===ADMIN_USER_ID && window.kairvexiaLoadCloudAppearance) await window.kairvexiaLoadCloudAppearance();
+      else if(user.id!==ADMIN_USER_ID) byId("cloudSettingsStatus").textContent="Configurações individuais: salvas neste dispositivo.";
+    }
   }
   async function loadProducts(){
     if(!currentUser)return;
@@ -984,6 +992,29 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
       message("authMessage","Falha de conexão ao entrar: "+(error?.message||"tente novamente."),true);
     }finally{
       button.disabled=false;button.textContent="Entrar no painel";
+    }
+  });
+  byId("signupForm").addEventListener("submit",async event=>{
+    event.preventDefault();
+    const button=byId("signupButton");button.disabled=true;button.textContent="Criando conta...";
+    message("signupMessage","");
+    try{
+      const email=byId("signupEmail").value.trim();
+      const password=byId("signupPassword").value;
+      const {data,error}=await db.auth.signUp({
+        email,password,
+        options:{emailRedirectTo:window.location.origin+window.location.pathname}
+      });
+      if(error) throw error;
+      if(data.session){
+        message("signupMessage","Conta criada! Seu painel individual está sendo preparado.");
+      }else{
+        message("signupMessage","Cadastro iniciado. Confira o e-mail para confirmar a conta e depois entre pelo formulário acima.");
+      }
+    }catch(error){
+      message("signupMessage","Não foi possível criar a conta: "+(error?.message||"tente novamente."),true);
+    }finally{
+      button.disabled=false;button.textContent="Criar minha conta";
     }
   });
   byId("logoutButton").addEventListener("click",async()=>{
