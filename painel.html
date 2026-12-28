@@ -984,25 +984,34 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
     currentUser=user;
     products=[];
     setConnected(!!user);
+    // Limpa imediatamente os dados em memória das ferramentas ao trocar de conta.
+    window.dispatchEvent(new CustomEvent("kairvexia:account-changed"));
     if(user){
       await loadProducts();
+      if(currentUser?.id!==nextUserId)return;
       // As preferências globais e os arquivos de aparência continuam exclusivos do administrador.
       if(user.id===ADMIN_USER_ID && window.kairvexiaLoadCloudAppearance) await window.kairvexiaLoadCloudAppearance();
       else if(user.id!==ADMIN_USER_ID) byId("cloudSettingsStatus").textContent="Configurações individuais: salvas neste dispositivo.";
     }
-    window.dispatchEvent(new CustomEvent("kairvexia:account-changed"));
   }
   async function loadProducts(){
-    if(!currentUser)return;
+    const requestedUserId=currentUser?.id;
+    if(!requestedUserId)return;
     message("productMessage","Atualizando catálogo...");
-    const {data,error}=await db.from("Products").select("id,plataform,category,name,image,price,description,link,sales,user_id").eq("user_id",currentUser.id).order("name",{ascending:true});
+    const {data,error}=await db.from("Products").select("id,plataform,category,name,image,price,description,link,sales,user_id").eq("user_id",requestedUserId).order("name",{ascending:true});
+    // Uma resposta atrasada de outra conta nunca pode substituir o catálogo atual.
+    if(currentUser?.id!==requestedUserId)return;
     if(error){
+      products=[];
+      renderProducts();
       message("productMessage","Erro ao carregar produtos: "+error.message,true);
+      window.dispatchEvent(new CustomEvent("kairvexia:products-updated"));
       return;
     }
     products=data||[];
     renderProducts();
     message("productMessage",products.length+" produto(s) carregado(s).");
+    window.dispatchEvent(new CustomEvent("kairvexia:products-updated"));
   }
   // Interface restrita para importação em lote. O UID vem da sessão, nunca do CSV.
   window.kairvexiaBulkInsertProducts = async function(rows){
