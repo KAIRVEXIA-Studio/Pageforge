@@ -27,6 +27,8 @@ jobs:
           node --check campaigns.js
           node --check reports.js
           node --check catalog-tools.js
+          node --check scripts/test_catalog_csv.mjs
+          node scripts/test_catalog_csv.mjs
           node --check images.js
           node --check pwa.js
           node --check sw.js
