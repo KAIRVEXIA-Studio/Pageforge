@@ -75,6 +75,7 @@ Bucket:
 - `.github/workflows/site-check.yml`: verificações automáticas em push e pull request.
 - `docs/AI-HANDOFF.md`: arquitetura e próximos passos da IA.
 - `docs/AI-MODEL.md`: bibliotecas, modelo, licença, limites e instruções da IA local.
+- `docs/AI-RESEARCH.md`: pesquisa de projetos gratuitos e próximos testes.
 - `docs/FINAL-VERIFICATION.md`: checklist dos testes manuais.
 
 ## Revisão técnica
