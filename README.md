@@ -15,6 +15,7 @@ Painel privado para organizar produtos e links de afiliados, com a primeira ferr
 - O service worker mantém recursos básicos do app disponíveis e mostra uma página offline quando não há conexão; login, sincronização com Supabase e IA continuam dependendo da internet.
 - Para instalar: abra o painel no Chrome Android, toque em **Instalar app** (ou no menu ⋮ → Instalar app / Adicionar à tela inicial).
 - Esta etapa cria um PWA; um APK assinado para distribuição é uma etapa separada.
+- A versão Android completa com os modelos locais está em planejamento técnico; consulte [docs/ANDROID-PACKAGING.md](docs/ANDROID-PACKAGING.md). Ela ainda não está disponível para download.
 
 ## Disponível nesta etapa
 
