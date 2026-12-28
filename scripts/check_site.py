@@ -49,8 +49,8 @@ def check_html(path):
         return False
 
     if path.name == "painel.html":
-        if 'id="ia"' not in source or 'src="./ai.js"' not in source:
-            fail("painel.html: AI Studio section or ai.js module is missing")
+        if 'id="ia"' not in source or 'src="./ai.js"' not in source or 'src="./images.js"' not in source:
+            fail("painel.html: AI Studio section or AI modules are missing")
             return False
         if "window.kairvexiaAIContext" not in source:
             fail("painel.html: AI product context bridge is missing")
@@ -100,6 +100,18 @@ def main():
     ai_source = ai_script.read_text(encoding="utf-8")
     if "onnx-community/Qwen2.5-0.5B-Instruct" not in ai_source or "dtype: \"q4\"" not in ai_source:
         fail("ai.js: expected pinned local model configuration is missing")
+        return 1
+    image_script = ROOT / "images.js"
+    if not image_script.is_file():
+        fail("Missing required file: images.js")
+        return 1
+    image_source = image_script.read_text(encoding="utf-8")
+    for required in ("@huggingface/diffusers@0.0.1-preview.2", "prism-ml/bonsai-image-ternary-4B-mlx-2bit", "checkAvailability", "pipeline.dispose()"):
+        if required not in image_source:
+            fail(f"images.js: missing required image-generation configuration: {required}")
+            return 1
+    if re.search(r"service_role|sb_secret_|sk-[A-Za-z0-9]{20,}", image_source, re.IGNORECASE):
+        fail("A provider or Supabase secret key pattern was found in images.js.")
         return 1
     if re.search(r"service_role|sb_secret_|sk-[A-Za-z0-9]{20,}", ai_source, re.IGNORECASE):
         fail("A provider or Supabase secret key pattern was found in ai.js.")
