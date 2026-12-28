@@ -1,0 +1,47 @@
+# Relatório técnico — Kairvexia Studio
+**Data:** 28/12/2026  
+**Repositório:** KAIRVEXIA-Studio/Pageforge  
+**Escopo:** auditoria do site, IA, PWA, preparação Android e verificações automatizadas.
+
+## Resultado executivo
+
+O site continua sendo uma aplicação web/PWA funcional. A edição Android Lite agora tem uma estrutura de build com Capacitor 9.2.1 e GitHub Actions, mas ainda depende da conclusão de uma compilação e validação do APK. A edição Android Completa não está pronta: o modelo de imagem atual não tem compatibilidade Android demonstrada e os modelos ainda não foram empacotados em armazenamento nativo.
+
+## Correções aplicadas
+
+1. **Instalação sem promessa enganosa:** o aviso do botão de instalação agora informa que o PWA é a edição web leve e não inclui nem baixa os modelos de IA.
+2. **Proteção contra download inútil:** a geração de imagens foi bloqueada no Android enquanto o modelo atual não for validado nesse ambiente. O bloqueio ocorre antes de importar a biblioteca ou baixar os pesos.
+3. **Cache do PWA:** o cache foi atualizado para v3 e passou a incluir `ai.js` e `images.js`, além dos arquivos essenciais já existentes.
+4. **Comportamento nativo:** `pwa.js` detecta o runtime Capacitor, não registra service worker nem exibe o botão de instalar PWA dentro do APK.
+5. **Android Lite:** adicionados `package.json`, `capacitor.config.json`, `scripts/prepare-native.mjs`, `.gitignore` e `.github/workflows/android-lite.yml`. A automação prepara os arquivos web, gera o projeto Android, compila um APK debug e publica o APK como artefato temporário se tudo passar.
+6. **Verificações:** o workflow de site agora verifica a sintaxe de `ai.js`, `images.js`, `pwa.js`, `sw.js` e do script de preparação nativa.
+
+## Testes observados
+
+- **GitHub Actions — Site checks:** execução 69, concluída com sucesso. A verificação estrutural e as verificações de sintaxe JavaScript passaram.
+- **Android Lite — primeira tentativa:** falhou antes da instalação das dependências do app, durante a configuração do SDK Android. A causa identificada foi a ação antiga tentando instalar o pacote obsoleto `tools`, removido do repositório oficial do Android SDK.
+- **Correção da automação Android:** atualizada para `android-actions/setup-android@v4`, com `platform-tools` e instalação explícita da plataforma Android 36/build-tools 36.0.0. A execução corrigida precisa concluir antes de declarar o APK construído.
+- **Supabase:** a auditoria de issues reportou um aviso de segurança: proteção contra senhas vazadas desativada. Os checks de segurança, desempenho e saúde foram executados; nenhum outro finding foi retornado nessa consulta.
+
+## Limitações que permanecem
+
+- **APK Lite:** a automação está no repositório, mas não declarar como entregue até obter um artefato real e confirmar a instalação.
+- **APK Complete:** não existe ainda. A estimativa anterior de 4,7 GB (texto + imagem) não foi recontada a partir de um manifesto fixo com tamanhos e hashes.
+- **Modelo de imagens:** Bonsai é publicado como modelo MLX voltado ao ecossistema Apple. A existência de uma demo WebGPU no navegador não prova funcionamento em Android System WebView. Por isso, o app não deve baixar esse modelo no Android.
+- **Licenciamento:** DreamLite Mobile tem licença CC BY-NC 4.0; o protótipo comunitário SD-Turbo Android também tem restrição não comercial. Nenhum deles foi adotado, pois o produto pode vir a ser comercial.
+- **Modelo de texto:** continua carregado sob demanda por Transformers.js a partir de CDN/Hugging Face; não está embutido no APK Lite.
+- **Testes físicos:** ainda faltam testes em aparelho Android real, incluindo login, sincronização, retomada após interrupção, armazenamento persistente, consumo de memória/temperatura e WebGPU.
+- **Supabase:** a proteção contra senhas vazadas precisa ser ativada nas configurações de Auth do projeto; a auditoria identificou o aviso, mas não alterei essa configuração automaticamente.
+
+## Próximos passos obrigatórios para a edição Completa
+
+1. Concluir e validar o APK Lite.
+2. Escolher um modelo de imagem com licença compatível e suporte Android/WebGPU demonstrado.
+3. Fixar revisões, arquivos, bytes e SHA-256 dos dois modelos.
+4. Implementar armazenamento persistente e provisionamento automático com uma única tela de progresso.
+5. Testar no Poco X7 Pro e em pelo menos um aparelho Android de referência.
+6. Só então gerar uma edição Complete, assinar o APK/AAB e publicar os dois downloads.
+
+## Conclusão
+
+As correções de interface, proteção de download, cache e verificações foram aplicadas. A base de compilação Android Lite foi criada. Não foi publicado um APK Complete nem foi validada geração de imagens no Android; afirmar isso agora seria incorreto.
