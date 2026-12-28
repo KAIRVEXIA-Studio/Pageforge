@@ -69,10 +69,10 @@ function buildPackagePrompt(p){
     "Orientações extras: "+fields.extra,
     "Entregue somente um objeto JSON válido, sem markdown, com quatro strings: caption (legenda principal), short (versão curta), video (roteiro vertical de 15 a 20 segundos dividido em cenas) e hashtags (até 8 hashtags).",
     "Não invente especificações, vantagens, avaliações, descontos, escassez, frete, estoque ou qualquer informação que não esteja nos dados. Não transforme o preço cadastrado em promoção. Se não houver link, use uma chamada para conferir o link na página do produto. Escreva em português brasileiro natural. Evite frases genéricas e repetições."
-  ].join("\\n");
+  ].join("\n");
 }
 function parseContentPackage(raw){
-  const cleaned=raw.replace(/^```(?:json)?\\s*/i,"").replace(/\\s*```$/,"").trim();
+  const cleaned=raw.replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,"").trim();
   const first=cleaned.indexOf("{"),last=cleaned.lastIndexOf("}");
   if(first<0||last<=first)throw new Error("A IA respondeu em formato inesperado. Gere novamente.");
   let data;
