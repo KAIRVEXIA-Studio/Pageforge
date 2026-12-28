@@ -49,3 +49,15 @@ O site continua sendo uma aplicação web/PWA funcional. A edição Android Lite
 ## Conclusão
 
 As correções de interface, proteção de download, cache e verificações foram aplicadas. A base de compilação Android Lite foi criada. Não foi publicado um APK Complete nem foi validada geração de imagens no Android; afirmar isso agora seria incorreto.
+
+## Incidente adicional — download da IA de texto
+
+Foi relatado que o download inicial da IA começa, mas não termina. A inspeção do `ai.js` identificou dois problemas de experiência e diagnóstico: a interface não recebia progresso do download e não consultava a estimativa de armazenamento disponível do navegador. O peso ONNX principal `model_q4.onnx` é de 786 MB; tokenizer, configurações e runtime acrescentam outros arquivos.
+
+Correção aplicada no commit `22ac1d649fe3d9fdcef24efe41834a470b7cf923`:
+- Adicionado acompanhamento do progresso total e por arquivo usando `progress_callback` do Transformers.js 4.3.2.
+- Adicionada consulta de quota/uso do armazenamento e solicitação de persistência quando o navegador oferece essa API.
+- Melhorada a mensagem de erro para orientar a manter o app aberto, usar Wi-Fi e verificar armazenamento.
+- Mantido o cache do navegador ativado para reaproveitar arquivos já baixados.
+
+**Limite do teste:** a alteração passou a existir no código, mas não foi possível reproduzir a falha no aparelho do usuário nem comprovar o download completo em um dispositivo físico. O próximo teste precisa observar o percentual exibido e o erro final, se houver. O callback de progresso foi adicionado à biblioteca 4.3.2; a documentação de Transformers.js v4 descreve progresso total e cache no navegador. Referências: Hugging Face Transformers.js v4 e issue sobre downloads duplicados com callback, corrigida no PR #1664.
