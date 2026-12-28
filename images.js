@@ -160,7 +160,7 @@ async function generateImage() {
   }
 }
 
-if (/Android/i.test(navigator.userAgent)) {\n  loadButton.disabled = true;\n  generateButton.disabled = true;\n  setStatus("Geração de imagens temporariamente indisponível no Android: compatibilidade do modelo atual ainda não foi validada. Nenhum arquivo será baixado.");\n}\n\nif (/Android/i.test(navigator.userAgent)) {
+if (/Android/i.test(navigator.userAgent)) {
   loadButton.disabled = true;
   generateButton.disabled = true;
   setStatus("Geração de imagens temporariamente indisponível no Android: compatibilidade do modelo atual ainda não foi validada. Nenhum arquivo será baixado.");
