@@ -100,3 +100,14 @@ Correção aplicada no commit `22ac1d649fe3d9fdcef24efe41834a470b7cf923`:
 - A lista geral exibe o total filtrado; as páginas específicas de cada loja continuam mostrando todos os produtos daquela plataforma.
 - Cada cartão com link de afiliado agora oferece cópia com Clipboard API e fallback de seleção/cópia.
 - As ações usam os produtos já carregados para a sessão autenticada; não adicionam novas permissões ao banco.
+
+
+## Revisão de segurança Supabase (leitura, 28/12/2026)
+
+- O projeto está ativo e saudável.
+- RLS está habilitado em public.Products, public.site_settings e storage.objects.
+- Products: SELECT, UPDATE e DELETE usam auth.uid() = user_id; INSERT exige auth.uid() = user_id em WITH CHECK.
+- site_settings: políticas de SELECT, INSERT, UPDATE e DELETE limitam acesso à conta proprietária configurada.
+- O bucket pageforge-appearance é privado, tem limite de 50 MB e políticas de leitura/gravação/alteração/exclusão restritas à conta proprietária.
+- Não foi necessário alterar schema, políticas ou dados durante esta revisão.
+- Único aviso retornado pelo advisor de segurança: auth_leaked_password_protection está desativado. Não há uma ação disponível nesta conexão para alterar essa configuração; ativar manualmente no painel Supabase em Authentication / Password Security.
