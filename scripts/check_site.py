@@ -116,7 +116,16 @@ def main():
     if re.search(r"service_role|sb_secret_|sk-[A-Za-z0-9]{20,}", ai_source, re.IGNORECASE):
         fail("A provider or Supabase secret key pattern was found in ai.js.")
         return 1
-    for script_name in ("ai.js", "images.js", "pwa.js", "sw.js"):
+    reports_script = ROOT / "reports.js"
+    if not reports_script.is_file():
+        fail("Missing required JavaScript file: reports.js")
+        return 1
+    reports_source = reports_script.read_text(encoding="utf-8")
+    for required in ("kairvexiaReportScenarios:", "commissionPerSale", "salesForTarget", "exportReportScenarios"):
+        if required not in reports_source:
+            fail(f"reports.js: missing commission simulator feature: {required}")
+            return 1
+    for script_name in ("ai.js", "images.js", "campaigns.js", "reports.js", "pwa.js", "sw.js"):
         script_path = ROOT / script_name
         if not script_path.is_file():
             fail(f"Missing required JavaScript file: {script_name}")
