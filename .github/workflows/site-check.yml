@@ -27,3 +27,4 @@ jobs:
           node --check images.js
           node --check pwa.js
           node --check sw.js
+          node --check scripts/prepare-native.mjs
