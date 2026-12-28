@@ -128,7 +128,7 @@ function renderCampaigns(){
     });
     const copy=document.createElement("button");copy.textContent="Copiar texto";copy.addEventListener("click",async()=>{copy.textContent=await copyText(item.caption||"")?"Copiado!":"Falha ao copiar";});
     const remove=document.createElement("button");remove.textContent="Excluir";remove.addEventListener("click",()=>{if(confirm("Excluir esta campanha?")){state.campaigns=state.campaigns.filter(x=>x.id!==item.id);persistCampaigns();}});
-    actions.append(status,copy,remove);card.append(head,meta,preview,actions);board.append(card);
+    actions.append(edit,status,copy,remove);card.append(head,meta,preview,actions);board.append(card);
   });
 }
 function saveCampaign(){
@@ -147,7 +147,7 @@ function saveCampaign(){
       return;
     }
   }
-  const item={...(state.editingCampaignId?state.campaigns.find(x=>x.id===state.editingCampaignId):null),...state.package,...pkg,id:state.editingCampaignId||crypto.randomUUID?.()||String(Date.now()),productName:p.name,productId:p.id,channel:$c("contentChannel").value,date,status:state.editingCampaignId?(state.campaigns.find(x=>x.id===state.editingCampaignId)?.status||"draft"):"draft"};
+  const item={...(state.editingCampaignId?state.campaigns.find(x=>x.id===state.editingCampaignId):null),...state.package,...pkg,id:state.editingCampaignId||crypto.randomUUID?.()||String(Date.now()),productName:p.name,productId:p.id,channel:$c("contentChannel").value,date,status:"draft"};
   if(state.editingCampaignId){
     const index=state.campaigns.findIndex(x=>x.id===state.editingCampaignId);
     if(index>=0)state.campaigns[index]=item;else state.campaigns.unshift(item);
