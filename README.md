@@ -34,6 +34,8 @@ Painel privado para organizar produtos e links de afiliados, com a primeira ferr
 - Estúdio de Imagens IA experimental: geração local de imagens publicitárias com Diffusers.js e WebGPU; no Android, testa compatibilidade antes de oferecer o download grande.
 - Simulador de comissão: calcula comissão por venda, projeção para 7/30/90 dias, faturamento bruto e vendas necessárias para uma meta; salva cenários localmente e exporta CSV. Não consulta resultados reais das plataformas.
 - Importação e exportação do catálogo em CSV: backup dos produtos, prévia de até 100 registros, validação de URLs e campos, detecção de duplicados e gravação em lote na conta autenticada.
+- Busca por nome, categoria, descrição ou link, filtro por plataforma e ordenação por nome, preço ou vendas no catálogo.
+- Ação de copiar link de afiliado diretamente nos cartões de produto.
 
 ## IA local — gratuita
 

@@ -91,3 +91,12 @@ Correção aplicada no commit `22ac1d649fe3d9fdcef24efe41834a470b7cf923`:
 - A gravação em lote usa uma função estreita no frontend que ignora qualquer user_id do CSV e define user_id a partir da sessão Supabase ativa; RLS continua sendo a barreira de autorização.
 - O CSV exportado protege células que poderiam ser interpretadas como fórmulas por planilhas.
 - A exportação/importação ainda precisa de teste manual com arquivos reais, incluindo descrições com vírgulas, aspas, quebras de linha e acentos. Os checks automáticos validam estrutura e sintaxe, não a experiência de importação ponta a ponta.
+
+
+## Navegação do catálogo
+
+- Busca sem acento por nome, categoria, plataforma, descrição e link de afiliado.
+- Filtro por plataforma e ordenação por nome, preço ou quantidade de vendas.
+- A lista geral exibe o total filtrado; as páginas específicas de cada loja continuam mostrando todos os produtos daquela plataforma.
+- Cada cartão com link de afiliado agora oferece cópia com Clipboard API e fallback de seleção/cópia.
+- As ações usam os produtos já carregados para a sessão autenticada; não adicionam novas permissões ao banco.
