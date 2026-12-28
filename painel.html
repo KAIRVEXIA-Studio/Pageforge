@@ -1037,6 +1037,19 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
     const link=document.createElement("p");link.textContent=product.link||"Sem link de afiliado";
     info.append(title,platform,category,link);
     const actions=document.createElement("div");actions.className="product-actions";
+    if(product.link){
+      const copy=document.createElement("button");copy.type="button";copy.textContent="Copiar link";
+      copy.addEventListener("click",async()=>{
+        let copied=false;
+        try{await navigator.clipboard.writeText(product.link);copied=true;}
+        catch{
+          const field=document.createElement("textarea");field.value=product.link;field.style.position="fixed";field.style.opacity="0";document.body.append(field);field.select();
+          try{copied=document.execCommand("copy");}catch{}field.remove();
+        }
+        message("productMessage",copied?"Link de afiliado copiado.":"Não foi possível copiar o link.",!copied);
+      });
+      actions.append(copy);
+    }
     const edit=document.createElement("button");edit.type="button";edit.textContent="Editar";edit.addEventListener("click",()=>startEdit(product));
     const del=document.createElement("button");del.type="button";del.className="delete";del.textContent="Excluir";del.addEventListener("click",()=>deleteProduct(product.id));
     actions.append(edit,del);
