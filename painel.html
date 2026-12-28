@@ -1052,6 +1052,7 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
       });
       actions.append(copy);
     }
+    if(product.link){const qr=document.createElement("button");qr.type="button";qr.textContent="Gerar QR";qr.dataset.qrLink=product.link;qr.dataset.qrName=product.name||"produto";actions.append(qr);}
     const edit=document.createElement("button");edit.type="button";edit.textContent="Editar";edit.addEventListener("click",()=>startEdit(product));
     const del=document.createElement("button");del.type="button";del.className="delete";del.textContent="Excluir";del.addEventListener("click",()=>deleteProduct(product.id));
     actions.append(edit,del);
@@ -1251,6 +1252,28 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
 })();
 </script>
 
+<div id="qrModal" class="qr-modal" hidden role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+  <div class="qr-modal-card">
+    <button id="qrModalClose" class="qr-modal-close" type="button" aria-label="Fechar">×</button>
+    <h2 id="qrModalTitle">QR Code do link</h2>
+    <p id="qrModalProduct" class="sub"></p>
+    <div class="qr-canvas-wrap"><canvas id="qrCanvas" width="320" height="320"></canvas></div>
+    <p id="qrModalStatus" class="qr-status" role="status">Preparando QR Code...</p>
+    <div class="actions"><button id="qrDownload" class="action" type="button" disabled>Baixar PNG</button><button id="qrCopyLink" class="action secondary" type="button">Copiar link</button></div>
+    <p class="qr-hint">O QR Code aponta diretamente para o seu link de afiliado. Teste a leitura antes de imprimir ou divulgar.</p>
+  </div>
+</div>
+<style>
+.qr-modal{position:fixed;inset:0;z-index:1000;background:rgba(5,5,12,.82);display:grid;place-items:center;padding:18px}
+.qr-modal[hidden]{display:none}.qr-modal-card{position:relative;width:min(100%,430px);padding:24px;border:1px solid var(--line);border-radius:18px;background:#151522;box-shadow:0 24px 80px #0009;text-align:center}
+.qr-modal-card h2{margin:0 30px 8px 0;font-size:19px;text-align:left}.qr-modal-card .sub{text-align:left;overflow-wrap:anywhere}
+.qr-modal-close{position:absolute;right:14px;top:12px;border:0;background:transparent;color:#fff;font-size:28px;cursor:pointer}
+.qr-canvas-wrap{width:min(100%,320px);min-height:180px;margin:18px auto;padding:10px;background:#fff;border-radius:12px;display:grid;place-items:center}
+.qr-canvas-wrap canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.qr-status,.qr-hint{font-size:12px;line-height:1.5;color:var(--muted)}.qr-modal-card .actions{justify-content:center;flex-wrap:wrap}
+@media(max-width:480px){.qr-modal-card{padding:20px}.qr-modal-card .actions button{flex:1}}
+</style>
+<script type="module" src="./qr.js"></script>
 <script type="module" src="./ai.js"></script>
 <script type="module" src="./images.js"></script>
 <script type="module" src="./campaigns.js"></script>
