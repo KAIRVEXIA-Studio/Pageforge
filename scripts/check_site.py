@@ -168,6 +168,17 @@ def main():
         if not script_path.is_file():
             fail(f"Missing required JavaScript file: {script_name}")
             return 1
+
+    native_prepare = ROOT / "scripts" / "prepare-native.mjs"
+    if not native_prepare.is_file():
+        fail("Missing Android asset preparation script: scripts/prepare-native.mjs")
+        return 1
+    native_source = native_prepare.read_text(encoding="utf-8")
+    for script_name in ("campaigns.js", "reports.js", "catalog-tools.js", "qr.js"):
+        if f'"{script_name}"' not in native_source:
+            fail(f"Android web bundle is missing a panel module: {script_name}")
+            return 1
+
     results = [check_html(path) for path in HTML_FILES]
     inline_results = [check_inline_scripts(path) for path in HTML_FILES]
     if all(results) and all(inline_results):
