@@ -835,9 +835,12 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
   let currentUser = null;
   let sessionInitialized = false;
   let products = [];
+  // Os produtos já foram carregados com filtro pelo UID da sessão e protegidos por RLS.
+  // A IA pode ser usada por qualquer conta autenticada, sempre com o catálogo daquela conta.
   window.kairvexiaAIContext = () => ({
-    authenticated: currentUser?.id === ADMIN_USER_ID,
-    products: currentUser?.id === ADMIN_USER_ID ? products.map(({id,name,plataform,category,price,description}) => ({id,name,plataform,category,price,description})) : []
+    authenticated: !!currentUser?.id,
+    userId: currentUser?.id || null,
+    products: currentUser?.id ? products.map(({id,name,plataform,category,price,description}) => ({id,name,plataform,category,price,description})) : []
   });
   let editingId = null;
   const platformSections = {
