@@ -22,6 +22,16 @@ Therefore, a Complete edition distributed through Google Play should use an Andr
 
 For a direct APK download from the website, Play Asset Delivery is not available. A sideloaded build would need a separately hosted, app-managed model archive/download mechanism; it cannot honestly be described as all model bytes embedded in one ordinary APK. Do not publish a fake Complete APK that still downloads each model through the existing browser buttons.
 
+## Android image-model compatibility finding (2026-12-28)
+
+The current image model, `prism-ml/bonsai-image-ternary-4B-mlx-2bit`, is not a verified Android target. Its model card describes an MLX 2-bit deployment for Apple Silicon (Mac/iPhone/iPad). Diffusers.js can load this model in browser/WebGPU demos, but that does not establish support in Android System WebView or the target phone's GPU/runtime. Do not bundle it in a Complete Android release until a physical Android test proves it works.
+
+A community Android experiment surfaced during research uses SD-Turbo with ONNX Runtime WebGPU in a single APK, but its published weights are under a Stability AI non-commercial research license. This is not an acceptable default for a product that may later charge users. Treat it as a technical proof-of-concept only, not a model recommendation.
+
+Diffusers.js also lists DreamLite Mobile, but the surfaced model card states CC BY-NC 4.0. Do not use it in a commercial-capable release without a separate licensing decision and permission.
+
+**Required decision before selecting the image model:** identify an Android/WebGPU-compatible model with a license compatible with the intended use, verify its exact model files and total size, then test it on the Poco X7 Pro (or a representative Android device) for WebGPU availability, memory pressure, generation success, thermal behavior, and persistent local storage. If no suitable permissive model passes, ship the Lite edition and keep image generation disabled on Android rather than silently falling back to a paid server.
+
 ## Required implementation architecture
 
 1. **Native Android shell:** migrate the web UI into a Capacitor Android project, keeping the existing Supabase authentication and account-scoped data behavior.
