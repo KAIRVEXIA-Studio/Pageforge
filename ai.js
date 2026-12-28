@@ -92,7 +92,7 @@ async function loadModel() {
 
 function buildPrompt() {
   const context = window.kairvexiaAIContext?.();
-  if (!context?.authenticated) throw new Error("Entre na conta administrativa para usar o Estúdio IA.");
+  if (!context?.authenticated) throw new Error("Entre na sua conta para usar o Estúdio IA.");
 
   const productId = productSelect.value;
   const product = (context.products || []).find((item) => String(item.id) === productId);
@@ -119,14 +119,15 @@ function buildPrompt() {
     "Tarefa: " + (taskInstructions[task] || taskInstructions.description),
     "Dados disponíveis do produto:\n" + productDetails,
     "Instruções adicionais do usuário: " + (extra || "Nenhuma."),
-    "Regras obrigatórias: responda em português brasileiro; não invente preço, desconto, estoque, frete, avaliações, garantia, especificações ou resultados; não crie links; se faltarem dados, sinalize isso; use linguagem natural e objetiva; entregue somente o material solicitado."
+    "Regras obrigatórias: responda em português brasileiro natural e correto; não invente preço, desconto, estoque, frete, avaliações, garantia, especificações, resultados ou benefícios não comprovados; não crie links; não afirme que consultou lojas ou dados em tempo real; se faltarem dados, sinalize isso sem preencher lacunas com suposições; evite clichês, exageros, emojis em excesso e frases repetitivas; entregue somente o material solicitado, pronto para revisão e edição.",
+    "Qualidade: seja específico, persuasivo sem enganar, use frases claras e varie a estrutura. Não repita o nome do produto em todas as frases. Não inclua observações sobre ser uma IA."
   ].join("\n\n");
 }
 
 async function generateContent() {
   const context = window.kairvexiaAIContext?.();
   if (!context?.authenticated) {
-    resultStatus.textContent = "Sessão administrativa não encontrada. Faça login novamente.";
+    resultStatus.textContent = "Sessão não encontrada. Faça login novamente.";
     return;
   }
 
@@ -143,12 +144,20 @@ async function generateContent() {
       },
       { role: "user", content: buildPrompt() }
     ];
+    const task = byId("aiTaskSelect").value;
+    const tokenBudget = {
+      description: 300,
+      title: 180,
+      caption: 260,
+      "short-video": 380,
+      campaign: 420
+    };
     const output = await model(messages, {
-      max_new_tokens: 220,
+      max_new_tokens: tokenBudget[task] || 300,
       do_sample: true,
-      temperature: 0.7,
-      top_p: 0.9,
-      repetition_penalty: 1.08
+      temperature: 0.62,
+      top_p: 0.88,
+      repetition_penalty: 1.12
     });
     const generated = output?.[0]?.generated_text;
     let text = "";
@@ -158,8 +167,12 @@ async function generateContent() {
       const last = [...generated].reverse().find((message) => message?.role === "assistant");
       text = last?.content || "";
     }
-    if (!text.trim()) throw new Error("O modelo não retornou texto. Tente novamente com instruções mais simples.");
-    resultField.value = text.trim();
+    text = text
+      .replace(/<\|im_end\|>|<\|endoftext\|>/g, "")
+      .replace(/^\s*<think>[\s\S]*?<\/think>\s*/i, "")
+      .trim();
+    if (!text) throw new Error("O modelo não retornou texto. Tente novamente com instruções mais simples.");
+    resultField.value = text;
     copyButton.disabled = false;
     resultStatus.textContent = "Conteúdo gerado. Revise as informações antes de publicar.";
   } catch (error) {
