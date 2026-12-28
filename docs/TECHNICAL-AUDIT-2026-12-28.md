@@ -3,6 +3,8 @@
 **Repositório:** KAIRVEXIA-Studio/Pageforge  
 **Escopo:** auditoria do site, IA, PWA, preparação Android e verificações automatizadas.
 
+A automação Android Lite agora é acionada em atualizações da branch principal e também pode ser iniciada manualmente.
+
 ## Resultado executivo
 
 O site continua sendo uma aplicação web/PWA funcional. A edição Android Lite agora tem uma estrutura de build com Capacitor 9.2.1 e GitHub Actions, mas ainda depende da conclusão de uma compilação e validação do APK. A edição Android Completa não está pronta: o modelo de imagem atual não tem compatibilidade Android demonstrada e os modelos ainda não foram empacotados em armazenamento nativo.
