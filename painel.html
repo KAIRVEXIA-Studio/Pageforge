@@ -315,6 +315,9 @@ body:not(.authenticated) .layout,body:not(.authenticated) .settings-overlay{disp
 
 /* Simulador de comissão */
 .report-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.report-form label{display:grid;gap:7px;margin:12px 0;color:#d9d6eb;font-size:12px;font-weight:700}.report-form input,.report-form select{width:100%;min-width:0;padding:12px;border:1px solid #393653;border-radius:10px;background:#171727;color:#fff;font:inherit}.report-wide{grid-column:1/-1}.report-results{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:20px}.report-results .metric strong{font-size:clamp(19px,2vw,26px);overflow-wrap:anywhere}@media(max-width:1000px){.report-results{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:620px){.report-form{grid-template-columns:1fr}.report-wide{grid-column:auto}.report-results{grid-template-columns:1fr 1fr}}
+
+/* Importação e exportação do catálogo */
+.catalog-import-file{display:grid;gap:8px;margin:14px 0;color:#d9d6eb;font-size:12px;font-weight:700}.catalog-import-file input{width:100%;padding:10px;border:1px dashed #514a70;border-radius:10px;background:#171727;color:#d9d6eb;font:inherit}.catalog-import-preview{font-size:12px;line-height:1.6;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -407,6 +410,14 @@ body:not(.authenticated) .layout,body:not(.authenticated) .settings-overlay{disp
         <div class="form-actions"><button class="action" id="saveProductButton" type="submit">Salvar produto</button><button class="action secondary" id="cancelEditButton" type="button" hidden>Cancelar edição</button></div>
       </form>
       <div class="product-message" id="productMessage" role="status"></div>
+    </div>
+    <div class="panel">
+      <h2>Importar e exportar catálogo</h2>
+      <p class="sub">Faça backup dos seus produtos em CSV ou importe até 100 registros de uma planilha. A importação valida campos e evita duplicados por nome e plataforma.</p>
+      <div class="actions"><button class="action secondary" id="exportCatalogCsv" type="button">Exportar catálogo CSV</button></div>
+      <label class="catalog-import-file">Selecionar arquivo CSV<input id="catalogCsvFile" type="file" accept=".csv,text/csv"></label>
+      <div id="catalogImportPreview" class="product-message" role="status">Nenhum arquivo selecionado. Formatos aceitos: CSV com cabeçalho.</div>
+      <div class="actions"><button class="action" id="confirmCatalogImport" type="button" disabled>Importar produtos válidos</button><button class="action secondary" id="cancelCatalogImport" type="button" disabled>Cancelar</button></div>
     </div>
     <div class="panel"><h2>Catálogo cadastrado</h2><p class="sub">Todos os produtos salvos na sua conta.</p><div class="product-list" id="allProductsList"><div class="product-empty">Carregando catálogo...</div></div></div>
   </section>
@@ -1151,6 +1162,7 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
 <script type="module" src="./images.js"></script>
 <script type="module" src="./campaigns.js"></script>
 <script type="module" src="./reports.js"></script>
+<script type="module" src="./catalog-tools.js"></script>
 
 <script src="./pwa.js" defer></script>
 </body>
