@@ -45,3 +45,22 @@ A inferência acontece no navegador. O texto do produto e o prompt não são env
 - Candidato a avaliação: [Qwen3-0.6B-ONNX](https://huggingface.co/onnx-community/Qwen3-0.6B-ONNX), Apache-2.0, com variantes quantizadas. Não foi definido como padrão porque o peso, o suporte WebGPU e a qualidade precisam ser medidos nos aparelhos reais.
 
 **Decisão:** não trocar o modelo atual às cegas. O Qwen2.5-0.5B continua como padrão até uma comparação real provar que o candidato melhora a qualidade sem prejudicar celulares mais modestos.
+
+
+## Geração local de imagens — etapa experimental
+
+- Biblioteca: [Diffusers.js](https://github.com/huggingface/diffusers.js), versão npm fixada em `0.0.1-preview.2`, licença Apache-2.0.
+- Modelo: [Bonsai Image ternary 4B MLX 2-bit](https://huggingface.co/prism-ml/bonsai-image-ternary-4B-mlx-2bit), listado pelo projeto como aproximadamente 3,9 GB e licença Apache-2.0.
+- Execução: WebGPU no próprio navegador. Não há API de geração nem cobrança por imagem.
+- Antes de baixar os pesos, o módulo verifica se o navegador/dispositivo atende aos requisitos do modelo. Se WebGPU não estiver disponível ou a verificação falhar, o carregamento é interrompido com uma mensagem.
+- O modelo é carregado somente após ação explícita do usuário. O usuário pode descarregá-lo da memória gráfica.
+- Gera imagem quadrada de 512 × 512 pixels em quatro etapas, com prompt baseado opcionalmente nos dados do produto selecionado.
+- O resultado pode ser baixado como PNG. A geração não altera produtos, não envia imagens para lojas e não publica automaticamente.
+
+### Limites e cuidados
+
+- O primeiro download é grande (aprox. 3,9 GB); o cache do navegador pode reutilizar arquivos posteriormente.
+- WebGPU, memória gráfica, limites de buffer e suporte do navegador variam. Um aparelho pode falhar na verificação ou ficar sem memória mesmo com WebGPU presente.
+- A interface não oferece fallback para CPU: geração por WASM seria impraticável para este modelo.
+- A etapa é experimental e precisa de testes reais em celulares e computadores antes de ser considerada estável.
+- Não inserir texto, marcas ou especificações falsas em criativos; revisar o resultado e a fidelidade ao produto antes de publicar.
