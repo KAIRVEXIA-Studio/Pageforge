@@ -25,6 +25,8 @@ jobs:
         run: |-
           node --check ai.js
           node --check campaigns.js
+          node --check scripts/test_campaign_parser.mjs
+          node scripts/test_campaign_parser.mjs
           node --check reports.js
           node --check catalog-tools.js
           node --check scripts/test_catalog_csv.mjs
