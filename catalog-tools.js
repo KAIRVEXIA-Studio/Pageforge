@@ -208,3 +208,5 @@ function initCatalogTools(){
   $cat("cancelCatalogImport").addEventListener("click",cancelCatalogImport);
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initCatalogTools,{once:true});else initCatalogTools();
+
+export { normalizeHeader, parseCsv, parseCatalogFile };
