@@ -29,7 +29,7 @@ O site continua sendo uma aplicação web/PWA funcional. A edição Android Lite
 
 - **APK Lite:** a automação está no repositório, mas não declarar como entregue até obter um artefato real e confirmar a instalação.
 - **APK Complete:** não existe ainda. A estimativa anterior de 4,7 GB (texto + imagem) não foi recontada a partir de um manifesto fixo com tamanhos e hashes.
-- **Modelo de imagens:** Bonsai é publicado como modelo MLX voltado ao ecossistema Apple. A existência de uma demo WebGPU no navegador não prova funcionamento em Android System WebView. Por isso, o app não deve baixar esse modelo no Android.
+- **Modelo de imagens:** o Bonsai é publicado em formato MLX, mas a documentação oficial atual do Diffusers.js lista esse checkpoint como suportado no navegador/WebGPU e informa suporte direto a formatos MLX. Isso corrige a suposição anterior de que MLX, isoladamente, o tornaria exclusivo da Apple. A execução em Android System WebView ainda não foi validada. O site agora oferece uma checagem sem download com checkAvailability e só libera o download de aproximadamente 3,9 GB após aprovação e confirmação explícita. A checagem verifica WebGPU/limites de buffer, mas não revela memória gráfica livre nem garante estabilidade térmica.
 - **Licenciamento:** DreamLite Mobile tem licença CC BY-NC 4.0; o protótipo comunitário SD-Turbo Android também tem restrição não comercial. Nenhum deles foi adotado, pois o produto pode vir a ser comercial.
 - **Modelo de texto:** continua carregado sob demanda por Transformers.js a partir de CDN/Hugging Face; não está embutido no APK Lite.
 - **Reprodutibilidade do build:** as versões diretas do Capacitor estão fixadas no `package.json`, mas ainda falta gerar e versionar um `package-lock.json` para fixar também as dependências transitivas antes de uma distribuição estável.
@@ -39,7 +39,7 @@ O site continua sendo uma aplicação web/PWA funcional. A edição Android Lite
 ## Próximos passos obrigatórios para a edição Completa
 
 1. Concluir e validar o APK Lite.
-2. Escolher um modelo de imagem com licença compatível e suporte Android/WebGPU demonstrado.
+2. Executar o preflight WebGPU no Android e validar o Bonsai em aparelho físico; só trocar de modelo se o teste real falhar e houver alternativa com licença compatível.
 3. Fixar revisões, arquivos, bytes e SHA-256 dos dois modelos.
 4. Implementar armazenamento persistente e provisionamento automático com uma única tela de progresso.
 5. Testar no Poco X7 Pro e em pelo menos um aparelho Android de referência.
@@ -61,3 +61,21 @@ Correção aplicada no commit `22ac1d649fe3d9fdcef24efe41834a470b7cf923`:
 - Mantido o cache do navegador ativado para reaproveitar arquivos já baixados.
 
 **Limite do teste:** a alteração passou a existir no código, mas não foi possível reproduzir a falha no aparelho do usuário nem comprovar o download completo em um dispositivo físico. O próximo teste precisa observar o percentual exibido e o erro final, se houver. O callback de progresso foi adicionado à biblioteca 4.3.2; a documentação de Transformers.js v4 descreve progresso total e cache no navegador. Referências: Hugging Face Transformers.js v4 e issue sobre downloads duplicados com callback, corrigida no PR #1664.
+
+
+## Funcionalidades novas adicionadas nesta rodada
+
+- **Central de Conteúdo:** usa o modelo Qwen local já integrado para gerar legenda principal, versão curta, roteiro vertical e hashtags com base no produto selecionado. O usuário pode editar, copiar e baixar o pacote em TXT.
+- **Planejador de campanhas:** permite salvar, editar, excluir e marcar rascunhos como publicados, definir uma data planejada e exportar os dados em JSON. Os rascunhos ficam no localStorage do navegador, separados pelo UID da conta; não são sincronizados com Supabase e não são publicados automaticamente.
+- **Simulador de comissão:** calcula comissão por venda, comissão estimada no período, faturamento bruto estimado e vendas necessárias para alcançar uma meta. Oferece períodos de 7, 30 e 90 dias, cenários salvos localmente e exportação CSV. Não consulta cliques, vendas ou taxas reais das plataformas.
+- **Diagnóstico de imagem no Android:** botão de verificação WebGPU/modelo sem download, seguido de confirmação explícita antes de baixar o modelo de aproximadamente 3,9 GB. O carregamento usa CPU device mapping e model CPU offload para reduzir pressão na GPU, mas a inferência continua exigindo WebGPU.
+- **Verificações:** o workflow de site agora valida a sintaxe de reports.js e campanhas.js; o verificador estático também exige as novas funções essenciais.
+- **PWA:** cache do shell atualizado para incluir o módulo de relatórios.
+
+## Limites de validação desta rodada
+
+- Os checks automatizados validam estrutura HTML, recursos locais, regras estáticas e sintaxe JavaScript. Eles não substituem um teste interativo com login.
+- A geração de texto pela Central de Conteúdo ainda precisa de teste funcional com o modelo descarregado e carregado em um navegador real.
+- A checagem WebGPU no Android ainda precisa ser executada em um aparelho físico; passar nela não prova que a geração vai concluir.
+- O simulador de comissão usa somente valores inseridos pelo usuário e dados do catálogo. Não é relatório financeiro nem integração com as plataformas.
+- O APK Lite permanece dependente da conclusão da compilação e da validação do artefato.

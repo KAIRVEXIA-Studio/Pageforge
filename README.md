@@ -31,7 +31,8 @@ Painel privado para organizar produtos e links de afiliados, com a primeira ferr
 - Estúdio IA: geração local de descrições, títulos, legendas, roteiros e ideias de campanha.
 - Central de Conteúdo: usa o mesmo modelo local para criar legendas, versões curtas, roteiros verticais e hashtags a partir dos produtos do catálogo.
 - Planejador de campanhas: salva rascunhos por conta neste navegador, permite definir uma data planejada, copiar textos e exportar os planejamentos em JSON. Não publica nem agenda posts automaticamente; os dados ficam no armazenamento local do navegador.
-- Estúdio de Imagens IA experimental: geração local de imagens publicitárias com Diffusers.js e WebGPU.
+- Estúdio de Imagens IA experimental: geração local de imagens publicitárias com Diffusers.js e WebGPU; no Android, testa compatibilidade antes de oferecer o download grande.
+- Simulador de comissão: calcula comissão por venda, projeção para 7/30/90 dias, faturamento bruto e vendas necessárias para uma meta; salva cenários localmente e exporta CSV. Não consulta resultados reais das plataformas.
 
 ## IA local — gratuita
 
