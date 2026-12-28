@@ -123,6 +123,7 @@ function renderReportScenarios(){
       $r("reportRate").value=item.rate;
       $r("reportSales").value=item.sales;
       $r("reportTarget").value=item.target;
+      $r("reportPeriod").value=item.periodDays||30;
       calculateReport();
       $r("reportStatus").textContent="Cenário carregado. Ajuste os valores e recalcule se necessário.";
     });
@@ -147,7 +148,7 @@ function exportReportScenarios(){
   const rows=[
     ["Produto","Preço por venda","Comissão (%)","Vendas estimadas","Período (dias)","Comissão por venda","Comissão projetada","Faturamento bruto estimado","Meta de comissão","Vendas para meta","Criado em"],
     ...reportState.scenarios.map(item=>[
-      item.productName,item.price,item.rate,item.sales,item.commissionPerSale,item.totalCommission,
+      item.productName,item.price,item.rate,item.sales,item.periodDays,item.commissionPerSale,item.totalCommission,
       item.grossRevenue,item.target,item.salesForTarget??"N/A",item.createdAt
     ])
   ];
