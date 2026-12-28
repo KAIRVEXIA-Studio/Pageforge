@@ -14,7 +14,7 @@
 
 ## Segurança e privacidade
 
-- O Estúdio IA só usa os produtos disponibilizados pela função local `window.kairvexiaAIContext`, que retorna dados apenas quando o UID atual corresponde ao administrador autorizado.
+- O Estúdio IA só usa os produtos disponibilizados por `window.kairvexiaAIContext`; a função retorna os produtos já filtrados para o UID autenticado atual. O isolamento real continua sendo garantido pelas políticas RLS do banco.
 - Não há chaves de provedor de IA no frontend, no Supabase ou no GitHub.
 - Não enviar tokens, senhas ou dados sensíveis aos prompts.
 - O modelo pode gerar informações incorretas. O usuário deve revisar preço, estoque, características e qualquer alegação antes de publicar.
@@ -37,10 +37,10 @@
 
 ## Próximas melhorias possíveis sem custo fixo
 
-1. Testar em desktop e no celular do administrador; medir memória, velocidade e qualidade em português.
+1. Testar em desktop e em celulares de diferentes capacidades; medir memória, velocidade e qualidade em português.
 2. Adicionar histórico local opcional e botão para apagar.
 3. Adicionar botão para preencher formulário de produto com conteúdo gerado, sempre mediante confirmação.
-4. Avaliar modelo multilíngue maior apenas se o dispositivo suportar.
+4. Avaliar modelo multilíngue maior apenas se o dispositivo suportar; comparar com um conjunto fixo de tarefas antes de trocar o modelo padrão.
 5. Criar adaptador opcional para provedor remoto com limite de gasto e secrets no backend, somente após aprovação do orçamento.
 6. Avaliar geração de imagens local ou serviços gratuitos disponíveis no momento, sem prometer cotas permanentes.
 
