@@ -113,6 +113,15 @@ function renderCatalogPreview(){
   const summary=document.createElement("p");
   summary.textContent=catalogCsvState.fileName+": "+catalogCsvState.rows.length+" produto(s) pronto(s) para importar; "+catalogCsvState.issues.length+" linha(s) ignorada(s).";
   preview.append(summary);
+  if(catalogCsvState.rows.length){
+    const sample=document.createElement("ul");
+    catalogCsvState.rows.slice(0,5).forEach(product=>{
+      const item=document.createElement("li");
+      item.textContent=[product.name,product.plataform,product.price].filter(Boolean).join(" • ");
+      sample.append(item);
+    });
+    preview.append(sample);
+  }
   if(catalogCsvState.issues.length){
     const list=document.createElement("ul");
     catalogCsvState.issues.slice(0,8).forEach(issue=>{const item=document.createElement("li");item.textContent=issue;list.append(item);});
