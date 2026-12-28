@@ -158,7 +158,7 @@ window.kairvexiaGenerateMarketingText = async function(prompt, maxTokens = 420) 
     const last = [...generated].reverse().find(message => message?.role === "assistant");
     result = last?.content || "";
   }
-  result = result.replace(/<\\|im_end\\|>|<\\|endoftext\\|>/g, "").replace(/^\\s*<think>[\\s\\S]*?<\\/think>\\s*/i, "").trim();
+  result = result.replace(/<\|im_end\|>|<\|endoftext\|>/g, "").replace(/^\s*<think>[\s\S]*?<\/think>\s*/i, "").trim();
   if (!result) throw new Error("O modelo não retornou conteúdo. Tente novamente.");
   return result;
 };
