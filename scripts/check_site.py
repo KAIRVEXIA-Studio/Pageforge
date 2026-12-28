@@ -88,7 +88,8 @@ def check_html(path):
 
 
 def main():
-    all_source = "\n".join(path.read_text(encoding="utf-8") for path in HTML_FILES if path.exists())
+    all_source = "
+".join(path.read_text(encoding="utf-8") for path in HTML_FILES if path.exists())
     if re.search(r"service_role|sb_secret_", all_source, re.IGNORECASE):
         fail("A Supabase secret/service-role key pattern was found in public HTML.")
         return 1
@@ -116,7 +117,12 @@ def main():
     if re.search(r"service_role|sb_secret_|sk-[A-Za-z0-9]{20,}", ai_source, re.IGNORECASE):
         fail("A provider or Supabase secret key pattern was found in ai.js.")
         return 1
-    for script_name in ("ai.js", "images.js", "pwa.js", "sw.js"):\n        script_path = ROOT / script_name\n        if not script_path.is_file():\n            fail(f"Missing required JavaScript file: {script_name}")\n            return 1\n    results = [check_html(path) for path in HTML_FILES]
+    for script_name in ("ai.js", "images.js", "pwa.js", "sw.js"):
+        script_path = ROOT / script_name
+        if not script_path.is_file():
+            fail(f"Missing required JavaScript file: {script_name}")
+            return 1
+    results = [check_html(path) for path in HTML_FILES]
     if all(results):
         print("PASS: static site checks completed.")
         return 0
