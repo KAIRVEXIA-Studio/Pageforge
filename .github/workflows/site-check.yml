@@ -28,3 +28,5 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Validate site structure and safety rules
         run: python scripts/check_site.py
+      - name: Verify JavaScript and unit tests
+        run: npm run verify
