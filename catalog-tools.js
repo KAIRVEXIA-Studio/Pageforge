@@ -133,6 +133,7 @@ function renderCatalogPreview(){
   $cat("cancelCatalogImport").disabled=!catalogCsvState.fileName;
 }
 async function handleCatalogFile(file){
+  const generation=++catalogCsvState.generation;
   catalogCsvState.rows=[];catalogCsvState.issues=[];catalogCsvState.fileName=file?.name||"";
   if(!file){$cat("catalogImportPreview").textContent="Nenhum arquivo selecionado.";renderCatalogPreview();return;}
   if(file.size>1024*1024){
@@ -141,6 +142,7 @@ async function handleCatalogFile(file){
   }
   try{
     const text=await file.text();
+    if(generation!==catalogCsvState.generation)return;
     const result=parseCatalogFile(text);
     catalogCsvState.rows=result.valid;
     catalogCsvState.issues=result.issues;
@@ -148,6 +150,7 @@ async function handleCatalogFile(file){
     renderCatalogPreview();
     if(result.total>100)$cat("confirmCatalogImport").disabled=true;
   }catch(error){
+    if(generation!==catalogCsvState.generation)return;
     catalogCsvState.issues=[error.message||"Não foi possível ler o CSV."];
     renderCatalogPreview();
     $cat("confirmCatalogImport").disabled=true;
@@ -193,6 +196,7 @@ async function importCatalog(){
   }
 }
 function cancelCatalogImport(){
+  catalogCsvState.generation++;
   catalogCsvState.rows=[];catalogCsvState.issues=[];catalogCsvState.fileName="";
   $cat("catalogCsvFile").value="";
   $cat("catalogImportPreview").textContent="Importação cancelada.";
