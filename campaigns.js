@@ -119,6 +119,7 @@ function renderCampaigns(){
   const board=$c("campaignBoard");if(!board)return;
   const total=state.campaigns.length,scheduled=state.campaigns.filter(x=>x.date).length,published=state.campaigns.filter(x=>x.status==="published").length;
   $c("campaignTotal").textContent=total;$c("campaignScheduled").textContent=scheduled;$c("campaignPublished").textContent=published;
+  const overviewTotal=$c("overviewCampaignTotal");if(overviewTotal)overviewTotal.textContent=String(total);
   board.replaceChildren();
   if(!total){const empty=document.createElement("div");empty.className="product-empty";empty.textContent="Nenhuma campanha salva ainda. Crie uma na Central de conteúdo.";board.append(empty);return;}
   [...state.campaigns].sort((a,b)=>(a.date||"9999").localeCompare(b.date||"9999")).forEach(item=>{
