@@ -63,6 +63,12 @@ def check_html(path):
         if "window.kairvexiaBulkInsertProducts" not in source or "user_id:currentUser.id" not in source:
             fail("painel.html: bulk import must bind rows to the authenticated UID")
             return False
+        if "currentUser=user;\\n    products=[];\\n    resetProductForm();" not in source:
+            fail("painel.html: the product editor must reset when the active account changes")
+            return False
+        if "const operationUserId=currentUser.id" not in source or '.eq("user_id",operationUserId)' not in source:
+            fail("painel.html: product writes must remain bound to the account that started the operation")
+            return False
         if "products: currentUser?.id ? products.map" not in source:
             fail("painel.html: AI must receive only the active account's loaded products")
             return False
