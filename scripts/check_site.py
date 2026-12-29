@@ -189,6 +189,15 @@ def main():
         fail("reports.js: report inputs must be cleared when the account changes")
         return 1
 
+    if 'window.addEventListener("kairvexia:account-changed"' not in catalog_source:
+        fail("catalog-tools.js: pending CSV imports must be cleared when the account changes")
+        return 1
+    qr_script = ROOT / "qr.js"
+    qr_source = qr_script.read_text(encoding="utf-8")
+    if 'window.addEventListener("kairvexia:account-changed", closeModal)' not in qr_source or "if (activeUrl !== target) return;" not in qr_source:
+        fail("qr.js: QR previews must close and discard stale work when the account changes")
+        return 1
+
     for script_name in ("ai.js", "images.js", "campaigns.js", "reports.js", "catalog-tools.js", "qr.js", "pwa.js", "sw.js"):
         script_path = ROOT / script_name
         if not script_path.is_file():
