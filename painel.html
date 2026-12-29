@@ -1008,7 +1008,17 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
     if(!requestedUserId)return;
     productsLoadedForUserId=null;
     message("productMessage","Atualizando catálogo...");
-    const {data,error}=await db.from("Products").select("id,plataform,category,name,image,price,description,link,sales,user_id").eq("user_id",requestedUserId).order("name",{ascending:true});
+    let data,error;
+    try{
+      ({data,error}=await db.from("Products").select("id,plataform,category,name,image,price,description,link,sales,user_id").eq("user_id",requestedUserId).order("name",{ascending:true}));
+    }catch(queryError){
+      if(currentUser?.id!==requestedUserId)return;
+      products=[];
+      renderProducts();
+      message("productMessage","Falha de conexão ao carregar produtos: "+(queryError?.message||"tente novamente."),true);
+      window.dispatchEvent(new CustomEvent("kairvexia:products-updated"));
+      return;
+    }
     // Uma resposta atrasada de outra conta nunca pode substituir o catálogo atual.
     if(currentUser?.id!==requestedUserId)return;
     if(error){
