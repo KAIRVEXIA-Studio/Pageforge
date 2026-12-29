@@ -1169,7 +1169,7 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
     const operationUserId=currentUser.id;
     const saveToken=++productSaveToken;
     const payload={
-      name:byId("productName".value.trim(),
+      name:byId("productName").value.trim(),
       plataform:byId("productPlatform").value,
       category:byId("productCategory").value.trim()||null,
       price:byId("productPrice").value.trim()||null,
