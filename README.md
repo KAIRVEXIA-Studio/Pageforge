@@ -8,6 +8,33 @@ Painel privado para organizar produtos e links de afiliados, com a primeira ferr
 - Painel administrativo: https://kairvexia-studio.github.io/Pageforge/painel.html
 - Repositório: https://github.com/KAIRVEXIA-Studio/Pageforge
 
+## Desenvolvimento local
+
+Requisitos: **Node.js 24 ou superior** e **npm 11.21.3** (versão usada para gerar o lockfile).
+
+1. Clone o repositório e entre na pasta:
+   ```bash
+   git clone https://github.com/KAIRVEXIA-Studio/Pageforge.git
+   cd Pageforge
+   ```
+2. Instale exatamente as versões registradas no lockfile:
+   ```bash
+   npm ci
+   ```
+3. Execute as verificações:
+   ```bash
+   npm run verify
+   python scripts/check_site.py
+   ```
+4. Inicie um servidor local para abrir o site:
+   ```bash
+   python -m http.server 8000
+   ```
+   Acesse `http://localhost:8000`.
+
+Para preparar os arquivos web do app Android Lite, execute `npm run prepare:native`. O build Android completo é feito pelo GitHub Actions e requer Java 21 e Android SDK 36.
+
+**Importante:** use `npm ci` para instalar dependências em máquinas de desenvolvimento e CI. Não use `npm install` para instalar no fluxo normal, pois ele pode atualizar o lockfile. Se alterar dependências intencionalmente, atualize `package.json` e `package-lock.json` juntos e inclua ambos no mesmo Pull Request.
 ## Aplicativo instalável (PWA)
 
 - O site pode ser instalado no Android pelo Chrome e aberto em modo de aplicativo.
