@@ -2,7 +2,7 @@
    Os rascunhos são armazenados localmente e separados pelo UID autenticado.
    Não publica em redes sociais nem envia dados para serviços externos. */
 const $c = id => document.getElementById(id);
-const state = { package: null, campaigns: [], generating: false, editingCampaignId: null };
+const state = { package: null, campaigns: [], generating: false, editingCampaignId: null, generationToken: 0 };
 function userContext(){
   try { return window.kairvexiaAIContext?.() || null; } catch { return null; }
 }
@@ -186,7 +186,7 @@ function initCampaignStudio(){
     }
     const context=userContext(),generationUserId=context?.userId;
     if(!context?.authenticated||!generationUserId){$c("contentStatus").textContent="Entre na sua conta para gerar conteúdo.";return;}
-    const button=$c("generateContent"),oldLabel=button.textContent;
+    const button=$c("generateContent"),oldLabel=button.textContent,generationToken=++state.generationToken;
     if(!window.kairvexiaTextModelLoaded?.() && !confirm("A IA de texto será carregada agora. No primeiro uso, o download pode ultrapassar 786 MB e exige internet e espaço livre. Continuar?"))return;
     state.generating=true;button.disabled=true;button.textContent="✦ Preparando a IA...";
     $c("contentStatus").textContent="Carregando o modelo local e criando seu pacote. O primeiro uso pode demorar.";
@@ -197,7 +197,7 @@ function initCampaignStudio(){
       $c("contentCaption").value=pkg.caption;$c("contentShort").value=pkg.short;$c("contentVideo").value=pkg.video;$c("contentHashtags").value=pkg.hashtags;
       $c("contentOutputPanel").hidden=false;$c("contentStatus").textContent="Pacote criado pela IA local. Revise preço, condições e texto antes de publicar.";
     }catch(error){if(userContext()?.userId===generationUserId)$c("contentStatus").textContent=error?.message||"Não foi possível gerar o pacote. Verifique se a IA terminou de carregar.";}
-    finally{state.generating=false;button.disabled=false;button.textContent=oldLabel;}
+    finally{if(state.generationToken===generationToken){state.generating=false;button.disabled=false;button.textContent=oldLabel;}}
   });
   $c("clearContent").addEventListener("click",()=>{$c("contentExtra").value="";$c("contentCampaignDate").value="";$c("contentOutputPanel").hidden=true;state.package=null;state.editingCampaignId=null;$c("saveContentCampaign").textContent="Salvar como campanha";});
   $c("copyAllContent").addEventListener("click",async()=>{$c("contentStatus").textContent=await copyText(packageText(readPackage()))?"Pacote copiado!":"Não foi possível copiar automaticamente.";});
@@ -206,7 +206,7 @@ function initCampaignStudio(){
   $c("exportCampaigns").addEventListener("click",()=>downloadText("kairvexia-campanhas.json",JSON.stringify(state.campaigns,null,2)));
   document.querySelectorAll('[data-section="campanhas"],[data-section="conteudo"]').forEach(b=>b.addEventListener("click",()=>{productOptions();loadCampaigns();}));
   document.addEventListener("kairvexia:products-updated",productOptions);
-  window.addEventListener("kairvexia:account-changed",()=>{state.package=null;state.editingCampaignId=null;state.generating=false;$c("contentOutputPanel").hidden=true;$c("contentCaption").value="";$c("contentShort").value="";$c("contentVideo").value="";$c("contentHashtags").value="";$c("saveContentCampaign").textContent="Salvar como campanha";productOptions();loadCampaigns();});
+  window.addEventListener("kairvexia:account-changed",()=>{state.generationToken++;state.package=null;state.editingCampaignId=null;state.generating=false;const generateButton=$c("generateContent");if(generateButton){generateButton.disabled=false;generateButton.textContent="Gerar pacote com IA";}$c("contentOutputPanel").hidden=true;$c("contentCaption").value="";$c("contentShort").value="";$c("contentVideo").value="";$c("contentHashtags").value="";$c("saveContentCampaign").textContent="Salvar como campanha";productOptions();loadCampaigns();});
   window.addEventListener("kairvexia:ai-status",event=>{if(state.generating&&event.detail?.message)$c("contentStatus").textContent=event.detail.message;});
   window.addEventListener("storage",event=>{if(event.key===storageKey())loadCampaigns();});
   productOptions();loadCampaigns();
