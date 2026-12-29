@@ -984,6 +984,7 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
     currentUser=user;
     products=[];
     resetProductForm();
+    renderProducts();
     setConnected(!!user);
     // Limpa imediatamente os dados em memória das ferramentas ao trocar de conta.
     window.dispatchEvent(new CustomEvent("kairvexia:account-changed"));
