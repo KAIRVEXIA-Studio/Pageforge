@@ -383,7 +383,7 @@ body:not(.authenticated) .layout,body:not(.authenticated) .settings-overlay{disp
     <div class="grid">
       <div class="metric"><small>Produtos cadastrados</small><strong>—</strong><div class="hint">Aguardando conexão com a base de produtos</div></div>
       <div class="metric"><small>Plataformas conectadas</small><strong>0</strong><div class="hint">Conexões oficiais ainda não configuradas</div></div>
-      <div class="metric"><small>Campanhas ativas</small><strong>0</strong><div class="hint">Módulo de campanhas ainda não ativado</div></div>
+      <div class="metric"><small>Campanhas salvas</small><strong id="overviewCampaignTotal">0</strong><div class="hint">Rascunhos e planejamentos da conta atual</div></div>
     </div>
     <div class="panel">
       <div class="campaign-output-head"><div><h2>Resumo de vendas e comissões</h2><p class="sub">Acompanhe seus registros de vendas e o dinheiro em cada etapa.</p></div><button class="action" type="button" onclick="document.querySelector('[data-section=vendas]').click()">Abrir vendas e saldo</button></div>
@@ -443,10 +443,10 @@ body:not(.authenticated) .layout,body:not(.authenticated) .settings-overlay{disp
       <div class="metric"><small>Links de afiliado</small><strong id="store-links-mercadolivre">0</strong><div class="hint">Produtos com link preenchido</div></div>
       <div class="metric"><small>Integração oficial</small><strong>—</strong><div class="hint">Cadastro manual disponível; API não conectada</div></div>
     </div>
-    <div class="panel"><h2>Área exclusiva — Mercado Livre</h2><p class="sub">Os dados desta plataforma ficarão separados das demais lojas para evitar misturas e cliques acidentais.</p>
-      <div class="list"><div class="list-item"><span>Produtos do Mercado Livre</span><small>Planejado</small></div><div class="list-item"><span>Links de afiliado do Mercado Livre</span><small>Planejado</small></div><div class="list-item"><span>Importação e atualização de ofertas</span><small>Planejado</small></div><div class="list-item"><span>Histórico e desempenho da loja</span><small>Planejado</small></div></div>
+    <div class="panel"><h2>Área exclusiva — Mercado Livre</h2><p class="sub">Os produtos ficam no catálogo da sua conta e aparecem aqui filtrados por Mercado Livre. O cadastro manual já funciona; a conexão oficial da loja ainda não está configurada.</p>
+      <div class="list"><div class="list-item"><span>Produtos cadastrados</span><small>Disponível</small></div><div class="list-item"><span>Links de afiliado salvos</span><small>Disponível</small></div><div class="list-item"><span>Importação e atualização de ofertas</span><small>Cadastro manual</small></div><div class="list-item"><span>Histórico e desempenho da loja</span><small>Em desenvolvimento</small></div></div>
     </div>
-    <div class="panel"><h2>Ações desta loja</h2><p class="sub">Os controles serão ativados quando a integração estiver pronta. Esta aba não abre o site externo automaticamente.</p><div class="actions"><button class="action" type="button" disabled style="opacity:.55;cursor:not-allowed">Conectar Mercado Livre — em breve</button></div></div>
+    <div class="panel"><h2>Ações desta loja</h2><p class="sub">A conexão oficial ainda não está ativa, mas você já pode organizar os produtos e links manualmente.</p><div class="actions"><button class="action" type="button" data-store-add-product="Mercado Livre">＋ Cadastrar produto</button><button class="action secondary" type="button" data-store-open-catalog="Mercado Livre">Ver produtos desta loja</button></div></div>
     <div class="panel"><h2>Produtos da loja <span class="store-product-count" id="count-mercadolivre">0</span></h2><div class="product-list" id="list-mercadolivre"><div class="product-empty">Carregando produtos...</div></div></div>
   </section>
 
@@ -457,10 +457,10 @@ body:not(.authenticated) .layout,body:not(.authenticated) .settings-overlay{disp
       <div class="metric"><small>Links de afiliado</small><strong id="store-links-shopee">0</strong><div class="hint">Produtos com link preenchido</div></div>
       <div class="metric"><small>Integração oficial</small><strong>—</strong><div class="hint">Cadastro manual disponível; API não conectada</div></div>
     </div>
-    <div class="panel"><h2>Área exclusiva — Shopee</h2><p class="sub">Os dados desta plataforma ficarão separados das demais lojas para evitar misturas e cliques acidentais.</p>
-      <div class="list"><div class="list-item"><span>Produtos da Shopee</span><small>Planejado</small></div><div class="list-item"><span>Links de afiliado da Shopee</span><small>Planejado</small></div><div class="list-item"><span>Importação e atualização de ofertas</span><small>Planejado</small></div><div class="list-item"><span>Histórico e desempenho da loja</span><small>Planejado</small></div></div>
+    <div class="panel"><h2>Área exclusiva — Shopee</h2><p class="sub">Os produtos ficam no catálogo da sua conta e aparecem aqui filtrados por Shopee. O cadastro manual já funciona; a conexão oficial da loja ainda não está configurada.</p>
+      <div class="list"><div class="list-item"><span>Produtos cadastrados</span><small>Disponível</small></div><div class="list-item"><span>Links de afiliado salvos</span><small>Disponível</small></div><div class="list-item"><span>Importação e atualização de ofertas</span><small>Cadastro manual</small></div><div class="list-item"><span>Histórico e desempenho da loja</span><small>Em desenvolvimento</small></div></div>
     </div>
-    <div class="panel"><h2>Ações desta loja</h2><p class="sub">Os controles serão ativados quando a integração estiver pronta. Esta aba não abre o site externo automaticamente.</p><div class="actions"><button class="action" type="button" disabled style="opacity:.55;cursor:not-allowed">Conectar Shopee — em breve</button></div></div>
+    <div class="panel"><h2>Ações desta loja</h2><p class="sub">A conexão oficial ainda não está ativa, mas você já pode organizar os produtos e links manualmente.</p><div class="actions"><button class="action" type="button" data-store-add-product="Shopee">＋ Cadastrar produto</button><button class="action secondary" type="button" data-store-open-catalog="Shopee">Ver produtos desta loja</button></div></div>
     <div class="panel"><h2>Produtos da loja <span class="store-product-count" id="count-shopee">0</span></h2><div class="product-list" id="list-shopee"><div class="product-empty">Carregando produtos...</div></div></div>
   </section>
 
@@ -471,10 +471,10 @@ body:not(.authenticated) .layout,body:not(.authenticated) .settings-overlay{disp
       <div class="metric"><small>Links de afiliado</small><strong id="store-links-amazon">0</strong><div class="hint">Produtos com link preenchido</div></div>
       <div class="metric"><small>Integração oficial</small><strong>—</strong><div class="hint">Cadastro manual disponível; API não conectada</div></div>
     </div>
-    <div class="panel"><h2>Área exclusiva — Amazon</h2><p class="sub">Os dados desta plataforma ficarão separados das demais lojas para evitar misturas e cliques acidentais.</p>
-      <div class="list"><div class="list-item"><span>Produtos da Amazon</span><small>Planejado</small></div><div class="list-item"><span>Links do programa de associados</span><small>Planejado</small></div><div class="list-item"><span>Importação e atualização de ofertas</span><small>Planejado</small></div><div class="list-item"><span>Histórico e desempenho da loja</span><small>Planejado</small></div></div>
+    <div class="panel"><h2>Área exclusiva — Amazon</h2><p class="sub">Os produtos ficam no catálogo da sua conta e aparecem aqui filtrados por Amazon. O cadastro manual já funciona; a conexão oficial da loja ainda não está configurada.</p>
+      <div class="list"><div class="list-item"><span>Produtos cadastrados</span><small>Disponível</small></div><div class="list-item"><span>Links de afiliado salvos</span><small>Disponível</small></div><div class="list-item"><span>Importação e atualização de ofertas</span><small>Cadastro manual</small></div><div class="list-item"><span>Histórico e desempenho da loja</span><small>Em desenvolvimento</small></div></div>
     </div>
-    <div class="panel"><h2>Ações desta loja</h2><p class="sub">Os controles serão ativados quando a integração estiver pronta. Esta aba não abre o site externo automaticamente.</p><div class="actions"><button class="action" type="button" disabled style="opacity:.55;cursor:not-allowed">Conectar Amazon — em breve</button></div></div>
+    <div class="panel"><h2>Ações desta loja</h2><p class="sub">A conexão oficial ainda não está ativa, mas você já pode organizar os produtos e links manualmente.</p><div class="actions"><button class="action" type="button" data-store-add-product="Amazon">＋ Cadastrar produto</button><button class="action secondary" type="button" data-store-open-catalog="Amazon">Ver produtos desta loja</button></div></div>
     <div class="panel"><h2>Produtos da loja <span class="store-product-count" id="count-amazon">0</span></h2><div class="product-list" id="list-amazon"><div class="product-empty">Carregando produtos...</div></div></div>
   </section>
 
@@ -485,10 +485,10 @@ body:not(.authenticated) .layout,body:not(.authenticated) .settings-overlay{disp
       <div class="metric"><small>Links de afiliado</small><strong id="store-links-shein">0</strong><div class="hint">Produtos com link preenchido</div></div>
       <div class="metric"><small>Integração oficial</small><strong>—</strong><div class="hint">Cadastro manual disponível; API não conectada</div></div>
     </div>
-    <div class="panel"><h2>Área exclusiva — SHEIN</h2><p class="sub">Os dados desta plataforma ficarão separados das demais lojas para evitar misturas e cliques acidentais.</p>
-      <div class="list"><div class="list-item"><span>Produtos da SHEIN</span><small>Planejado</small></div><div class="list-item"><span>Links de afiliado da SHEIN</span><small>Planejado</small></div><div class="list-item"><span>Importação e atualização de ofertas</span><small>Planejado</small></div><div class="list-item"><span>Histórico e desempenho da loja</span><small>Planejado</small></div></div>
+    <div class="panel"><h2>Área exclusiva — SHEIN</h2><p class="sub">Os produtos ficam no catálogo da sua conta e aparecem aqui filtrados por SHEIN. O cadastro manual já funciona; a conexão oficial da loja ainda não está configurada.</p>
+      <div class="list"><div class="list-item"><span>Produtos cadastrados</span><small>Disponível</small></div><div class="list-item"><span>Links de afiliado salvos</span><small>Disponível</small></div><div class="list-item"><span>Importação e atualização de ofertas</span><small>Cadastro manual</small></div><div class="list-item"><span>Histórico e desempenho da loja</span><small>Em desenvolvimento</small></div></div>
     </div>
-    <div class="panel"><h2>Ações desta loja</h2><p class="sub">Os controles serão ativados quando a integração estiver pronta. Esta aba não abre o site externo automaticamente.</p><div class="actions"><button class="action" type="button" disabled style="opacity:.55;cursor:not-allowed">Conectar SHEIN — em breve</button></div></div>
+    <div class="panel"><h2>Ações desta loja</h2><p class="sub">A conexão oficial ainda não está ativa, mas você já pode organizar os produtos e links manualmente.</p><div class="actions"><button class="action" type="button" data-store-add-product="SHEIN">＋ Cadastrar produto</button><button class="action secondary" type="button" data-store-open-catalog="SHEIN">Ver produtos desta loja</button></div></div>
     <div class="panel"><h2>Produtos da loja <span class="store-product-count" id="count-shein">0</span></h2><div class="product-list" id="list-shein"><div class="product-empty">Carregando produtos...</div></div></div>
   </section>
 
@@ -905,6 +905,18 @@ document.querySelectorAll('.nav button').forEach(button=>{
 const sidebarElement=document.querySelector('.sidebar');
 $('mobileMenuToggle').addEventListener('click',()=>{const open=sidebarElement.classList.toggle('menu-open');$('mobileMenuToggle').setAttribute('aria-expanded',String(open));$('mobileMenuToggle').textContent=open?'✕ Fechar':'☰ Menu';});
 document.querySelectorAll('.nav button').forEach(button=>button.addEventListener('click',()=>{if(window.matchMedia('(max-width: 800px)').matches){sidebarElement.classList.remove('menu-open');$('mobileMenuToggle').setAttribute('aria-expanded','false');$('mobileMenuToggle').textContent='☰ Menu';}}));
+document.querySelectorAll('[data-store-add-product]').forEach(button=>button.addEventListener('click',()=>{
+  resetProductForm();
+  byId('productPlatform').value=button.dataset.storeAddProduct;
+  document.querySelector('[data-section="produtos"]').click();
+  byId('productName').focus();
+}));
+document.querySelectorAll('[data-store-open-catalog]').forEach(button=>button.addEventListener('click',()=>{
+  byId('productSearch').value='';
+  byId('productFilterPlatform').value=button.dataset.storeOpenCatalog;
+  renderProducts();
+  document.querySelector('[data-section="produtos"]').click();
+}));
 $('openSettings').addEventListener('click',openSettings);
 $('chooseBackgroundImage').addEventListener('click',()=>$('backgroundImageFile').click());
 $('chooseBackgroundVideo').addEventListener('click',()=>$('backgroundVideoFile').click());
