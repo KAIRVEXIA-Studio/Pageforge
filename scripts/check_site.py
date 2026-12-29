@@ -189,6 +189,16 @@ def main():
         fail("reports.js: report inputs must be cleared when the account changes")
         return 1
 
+    if "generation: 0" not in catalog_source or "const generation=catalogCsvState.generation" not in catalog_source:
+        fail("catalog-tools.js: CSV generation token must start at zero and guard imports")
+        return 1
+    if "if(/^\\\\s*[=+\\\\-@]/.test(text))" not in reports_source:
+        fail("reports.js: CSV exports must neutralize spreadsheet formulas")
+        return 1
+    panel_source = (ROOT / "painel.html").read_text(encoding="utf-8")
+    if "let productSaveToken = 0;" not in panel_source or "productSaveToken===saveToken" not in panel_source:
+        fail("painel.html: stale product saves must not unlock a newer account form")
+        return 1
     if "generation!==catalogCsvState.generation" not in catalog_source or "catalogCsvState.generation++" not in catalog_source:
         fail("catalog-tools.js: asynchronous CSV reads must be discarded after an account change")
         return 1
