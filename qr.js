@@ -76,12 +76,14 @@ if (typeof document !== "undefined") {
     modal.hidden = false;
     try {
       const QR = await loadQrLibrary();
+      if (activeUrl !== target) return;
       await QR.toCanvas(canvas, activeUrl, {
         width: 320,
         margin: 2,
         errorCorrectionLevel: "M",
         color: { dark: "#171322", light: "#ffffff" }
       });
+      if (activeUrl !== target) return;
       status.textContent = "QR Code pronto. Você pode baixar a imagem PNG ou copiar o link.";
       download.disabled = false;
     } catch (error) {
@@ -98,6 +100,7 @@ if (typeof document !== "undefined") {
     }
   });
   close.addEventListener("click", closeModal);
+  window.addEventListener("kairvexia:account-changed", closeModal);
   modal.addEventListener("click", event => {
     if (event.target === modal) closeModal();
   });
