@@ -392,7 +392,7 @@ body:not(.authenticated) .layout,body:not(.authenticated) .settings-overlay{disp
         <div class="module"><div class="bigico">✦</div><div><h3>Estúdio IA</h3><p>Crie ideias de anúncios, imagens, vídeos e textos promocionais.</p><span class="tag">IA futura</span></div></div>
       </div>
     </div>
-    <div class="notice">Disponível: catálogo de produtos com cadastro, edição e exclusão; preferências visuais sincronizadas com o Supabase. Ainda não disponível: APIs oficiais das lojas, automações, campanhas, relatórios de vendas e ferramentas de IA. Nenhuma dessas integrações é simulada como ativa.</div>
+    <div class="notice">Disponível: catálogo com cadastro, edição, exclusão, filtros e importação/exportação; campanhas e planejamento de conteúdo; simulador de comissão; preferências visuais. Em desenvolvimento: APIs oficiais das lojas, automações e publicação direta em redes sociais. A IA local é experimental e depende da compatibilidade do dispositivo.</div>
   </section>
 
 
@@ -400,7 +400,7 @@ body:not(.authenticated) .layout,body:not(.authenticated) .settings-overlay{disp
     <div class="heading"><h1>Produtos</h1><p>Cadastre e gerencie seu catálogo. Os dados serão salvos no Supabase e separados por plataforma.</p></div>
     <div class="panel">
       <h2 id="productFormTitle">Cadastrar produto</h2>
-      <p class="sub">Preencha os dados da oferta. O cadastro ficará vinculado à sua conta administrativa.</p>
+      <p class="sub">Preencha os dados da oferta. O cadastro ficará vinculado à sua conta atual.</p>
       <form class="product-form" id="productForm">
         <label>Nome do produto<input id="productName" maxlength="180" required placeholder="Ex.: Fone Bluetooth"></label>
         <label>Plataforma<select id="productPlatform" required><option value="Mercado Livre">Mercado Livre</option><option value="Shopee">Shopee</option><option value="Amazon">Amazon</option><option value="SHEIN">SHEIN</option><option value="Outra">Outra</option></select></label>
@@ -985,6 +985,9 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
     productSaveToken++;
     currentUser=user;
     products=[];
+    byId("productSearch").value="";
+    byId("productFilterPlatform").value="";
+    byId("productSort").value="name-asc";
     resetProductForm();
     renderProducts();
     setConnected(!!user);
