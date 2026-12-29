@@ -648,12 +648,33 @@ body:not(.authenticated) .layout,body:not(.authenticated) .settings-overlay{disp
 const appearanceDefaults={animatedBackground:true,backgroundStyle:'space',textColor:'#f5f4ff',mutedColor:'#a3a2bd',accentColor:'#9367ff',fontFamily:'Inter',textGlow:false,glowColor:'#ff3b30',compactMode:false,tabColors:{},backgroundMediaType:'',backgroundPath:''};
 let appearance={...appearanceDefaults,tabColors:{}};
 const $=id=>document.getElementById(id);
+function appearanceStorageKey(){
+  const context=window.kairvexiaAIContext?.();
+  if(context?.authenticated&&context.userId){
+    return window.kairvexiaCanSyncAppearance?.()?"kairvexiaStudioAppearance":"kairvexiaStudioAppearance:"+context.userId;
+  }
+  return "kairvexiaStudioAppearance:device";
+}
+function appearanceMediaKey(){
+  const context=window.kairvexiaAIContext?.();
+  if(context?.authenticated&&context.userId){
+    return window.kairvexiaCanSyncAppearance?.()?"background":"background:"+context.userId;
+  }
+  return "background:device";
+}
 function loadAppearance(){
-  try{const raw=localStorage.getItem('kairvexiaStudioAppearance')||localStorage.getItem('nexoraStudioAppearance')||localStorage.getItem('pageforgeAppearance')||'{}';const saved=JSON.parse(raw);appearance={...appearanceDefaults,...saved,tabColors:saved.tabColors||{}};if(!localStorage.getItem('kairvexiaStudioAppearance')&&raw!=='{}')localStorage.setItem('kairvexiaStudioAppearance',raw);}catch(e){appearance={...appearanceDefaults,tabColors:{}};}
+  const key=appearanceStorageKey();
+  try{
+    const raw=localStorage.getItem(key)||(key==="kairvexiaStudioAppearance"?(localStorage.getItem("nexoraStudioAppearance")||localStorage.getItem("pageforgeAppearance")||"{}"):"{}");
+    const saved=JSON.parse(raw);
+    appearance={...appearanceDefaults,...saved,tabColors:saved.tabColors||{}};
+    if(!localStorage.getItem(key)&&raw!=="{}")localStorage.setItem(key,raw);
+  }catch(e){appearance={...appearanceDefaults,tabColors:{}};}
   applyAppearance();
   syncAppearanceControls();
 }
 let backgroundObjectUrl=null;
+let backgroundLoadToken=0;
 function openMediaDatabase(){
   return new Promise((resolve,reject)=>{
     const request=indexedDB.open('PageForgeAppearanceDB',1);
@@ -662,27 +683,27 @@ function openMediaDatabase(){
     request.onerror=()=>reject(request.error);
   });
 }
-async function saveBackgroundBlob(blob){
+async function saveBackgroundBlob(blob,key=appearanceMediaKey()){
   const db=await openMediaDatabase();
   await new Promise((resolve,reject)=>{
     const tx=db.transaction('media','readwrite');
-    tx.objectStore('media').put(blob,'background');
+    tx.objectStore('media').put(blob,key);
     tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
   });
   db.close();
 }
-async function readBackgroundBlob(){
+async function readBackgroundBlob(key=appearanceMediaKey()){
   const db=await openMediaDatabase();
   const blob=await new Promise((resolve,reject)=>{
-    const request=db.transaction('media','readonly').objectStore('media').get('background');
+    const request=db.transaction('media','readonly').objectStore('media').get(key);
     request.onsuccess=()=>resolve(request.result||null);request.onerror=()=>reject(request.error);
   });
   db.close();return blob;
 }
-async function deleteBackgroundBlob(){
+async function deleteBackgroundBlob(key=appearanceMediaKey()){
   const db=await openMediaDatabase();
   await new Promise((resolve,reject)=>{
-    const tx=db.transaction('media','readwrite');tx.objectStore('media').delete('background');
+    const tx=db.transaction('media','readwrite');tx.objectStore('media').delete(key);
     tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
   });
   db.close();
@@ -710,8 +731,15 @@ function showBackgroundBlob(blob,type){
   }
 }
 async function loadBackgroundBlob(){
-  try{const blob=await readBackgroundBlob();if(blob)showBackgroundBlob(blob,appearance.backgroundMediaType);}
-  catch(e){$('backgroundMediaStatus').textContent='Não foi possível carregar o arquivo neste navegador';}
+  const token=++backgroundLoadToken,key=appearanceMediaKey();
+  showBackgroundBlob(null,"");
+  try{
+    const blob=await readBackgroundBlob(key);
+    if(token!==backgroundLoadToken||key!==appearanceMediaKey())return;
+    showBackgroundBlob(blob,appearance.backgroundMediaType);
+  }catch(e){
+    if(token===backgroundLoadToken)$('backgroundMediaStatus').textContent='Não foi possível carregar o arquivo neste navegador';
+  }
 }
 async function selectBackgroundFile(file,type){
   if(!file)return;
@@ -727,9 +755,9 @@ async function selectBackgroundFile(file,type){
     if(duration>10.05){alert('O vídeo precisa ter no máximo 10 segundos.');return;}
   }
   try{
-    await saveBackgroundBlob(file);
+    await saveBackgroundBlob(file,appearanceMediaKey());
     appearance.backgroundMediaType=type;
-    localStorage.setItem('kairvexiaStudioAppearance',JSON.stringify(appearance));
+    localStorage.setItem(appearanceStorageKey(),JSON.stringify(appearance));
     showBackgroundBlob(file,type);
     if(window.kairvexiaUploadBackground&&window.kairvexiaCanSyncAppearance?.()){
       const result=await window.kairvexiaUploadBackground(file,type);
@@ -798,7 +826,7 @@ function readControls(){
 }
 async function saveAppearance(){
   readControls();
-  try{localStorage.setItem('kairvexiaStudioAppearance',JSON.stringify(appearance));}catch(e){}
+  try{localStorage.setItem(appearanceStorageKey(),JSON.stringify(appearance));}catch(e){}
   applyAppearance();
   if(window.kairvexiaSaveCloudAppearance&&window.kairvexiaCanSyncAppearance?.()){
     const result=await window.kairvexiaSaveCloudAppearance();
@@ -841,7 +869,7 @@ $('removeBackgroundMedia').addEventListener('click',async()=>{
     $('cloudSettingsStatus').textContent=result.ok?'Fundo removido da nuvem.':'Não foi possível remover o fundo da nuvem: '+result.error;
     if(!result.ok)return;
   }
-  try{await deleteBackgroundBlob();}catch(e){}
+  try{await deleteBackgroundBlob(appearanceMediaKey());}catch(e){}
   appearance.backgroundMediaType='';
   appearance.backgroundPath='';
   try{localStorage.setItem('kairvexiaStudioAppearance',JSON.stringify(appearance));}catch(e){}
@@ -859,7 +887,7 @@ $('resetSettings').addEventListener('click',async()=>{
   }
   try{await deleteBackgroundBlob();}catch(e){}
   appearance={...appearanceDefaults,tabColors:{}};
-  try{localStorage.removeItem('kairvexiaStudioAppearance');}catch(e){}
+  try{localStorage.removeItem(appearanceStorageKey());}catch(e){}
   applyAppearance();syncAppearanceControls();
   if(window.kairvexiaSaveCloudAppearance&&window.kairvexiaCanSyncAppearance?.()){
     const result=await window.kairvexiaSaveCloudAppearance();
@@ -874,6 +902,7 @@ $('resetSettings').addEventListener('click',async()=>{
 document.addEventListener('keydown',event=>{if(event.key==='Escape')closeSettings();});
 loadAppearance();
 loadBackgroundBlob();
+window.addEventListener('kairvexia:account-changed',()=>{loadAppearance();loadBackgroundBlob();});
 window.addEventListener('resize',fitBackgroundMedia);
 window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,120));
 </script>
@@ -901,7 +930,7 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
     if(error){byId("cloudSettingsStatus").textContent="Não foi possível carregar as configurações da nuvem: "+error.message;return;}
     if(!data?.settings)return;
     appearance={...appearanceDefaults,...data.settings,tabColors:data.settings.tabColors||{}};
-    try{localStorage.setItem("kairvexiaStudioAppearance",JSON.stringify(appearance));}catch(e){}
+    try{localStorage.setItem(appearanceStorageKey(),JSON.stringify(appearance));}catch(e){}
     applyAppearance();syncAppearanceControls();
     if(appearance.backgroundPath){
       const {data:signed,error:signedError}=await db.storage.from(APPEARANCE_BUCKET).createSignedUrl(appearance.backgroundPath,3600);
