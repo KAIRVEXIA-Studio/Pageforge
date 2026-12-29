@@ -135,7 +135,7 @@ def check_inline_scripts(path):
 def check_external_scripts():
     scripts = (
         "ai.js", "images.js", "campaigns.js", "reports.js",
-        "catalog-tools.js", "qr.js", "pwa.js", "sw.js"
+        "catalog-tools.js", "qr.js", "sales.js", "pwa.js", "sw.js"
     )
     for script_name in scripts:
         script_path = ROOT / script_name
@@ -248,6 +248,22 @@ def main():
         fail("qr.js: QR previews must close and discard stale work when the account changes")
         return 1
 
+    sales_script = ROOT / "sales.js"
+    if not sales_script.is_file():
+        fail("Missing required JavaScript file: sales.js")
+        return 1
+    sales_source = sales_script.read_text(encoding="utf-8")
+    for required in ("kairvexiaSalesLedger:", "Aguardando aprovação", "Liberado para saque", "Recebido", "exportSales", "kairvexia:account-changed"):
+        if required not in sales_source:
+            fail(f"sales.js: missing sales ledger feature or account isolation guard: {required}")
+            return 1
+    if 'data-section="vendas"' not in panel_source or 'id="salesEntryForm"' not in panel_source or 'id="overviewSalesCommission"' not in panel_source:
+        fail("painel.html: sales balance area or overview summary is missing")
+        return 1
+    if 'src="./sales.js"' not in panel_source:
+        fail("painel.html: sales ledger module is not loaded")
+        return 1
+
     for script_name in ("ai.js", "images.js", "campaigns.js", "reports.js", "catalog-tools.js", "qr.js", "pwa.js", "sw.js"):
         script_path = ROOT / script_name
         if not script_path.is_file():
@@ -256,7 +272,7 @@ def main():
 
     service_worker = ROOT / "sw.js"
     service_worker_source = service_worker.read_text(encoding="utf-8")
-    for script_name in ("campaigns.js", "reports.js", "catalog-tools.js", "qr.js"):
+    for script_name in ("campaigns.js", "reports.js", "catalog-tools.js", "qr.js", "sales.js"):
         if f'"./{script_name}"' not in service_worker_source or f'endsWith("/{script_name}")' not in service_worker_source:
             fail(f"sw.js: offline cache is missing a panel module: {script_name}")
             return 1
