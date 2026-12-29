@@ -17,6 +17,7 @@ let DiffusionPipeline = null;
 let Generator = null;
 let loadingPromise = null;
 let generating = false;
+let generationToken = 0;
 let outputUrl = null;
 let compatibilityPromise = null;
 let mobileCompatibilityChecked = false;
@@ -29,9 +30,9 @@ function setStatus(message, isError = false) {
 
 function refreshProducts() {
   const context = window.kairvexiaAIContext?.();
-  if (!context?.authenticated) return;
   const selected = productSelect.value;
   productSelect.replaceChildren(new Option("Nenhum produto selecionado", ""));
+  if (!context?.authenticated) return;
   for (const product of context.products || []) {
     productSelect.add(new Option(
       [product.name, product.plataform, product.price].filter(Boolean).join(" • "),
@@ -166,17 +167,19 @@ function buildImagePrompt() {
 async function generateImage() {
   if (generating) return;
   const context = window.kairvexiaAIContext?.();
-  if (!context?.authenticated) {
+  if (!context?.authenticated || !context.userId) {
     setStatus("Entre na sua conta para gerar imagens.", true);
     return;
   }
 
+  const requestToken = ++generationToken;
+  const requestUserId = context.userId;
   generating = true;
   generateButton.disabled = true;
   downloadButton.disabled = true;
   try {
     const model = await loadImageModel();
-    if (!model) return;
+    if (!model || requestToken !== generationToken || window.kairvexiaAIContext?.()?.userId !== requestUserId) return;
     const prompt = buildImagePrompt();
     setStatus("Gerando a imagem. Isso pode levar alguns minutos...");
     const { images } = await model({
@@ -192,7 +195,9 @@ async function generateImage() {
       }
     });
     if (!images?.[0]) throw new Error("O modelo não retornou uma imagem. Tente novamente.");
+    if (requestToken !== generationToken || window.kairvexiaAIContext?.()?.userId !== requestUserId) return;
     const blob = await images[0].toBlob();
+    if (requestToken !== generationToken || window.kairvexiaAIContext?.()?.userId !== requestUserId) return;
     if (outputUrl) URL.revokeObjectURL(outputUrl);
     outputUrl = URL.createObjectURL(blob);
     output.src = outputUrl;
@@ -200,10 +205,14 @@ async function generateImage() {
     downloadButton.disabled = false;
     setStatus("Imagem criada. Confira o resultado antes de usar em um anúncio.");
   } catch (error) {
-    setStatus(error?.message || "Falha ao gerar imagem.", true);
+    if (requestToken === generationToken && window.kairvexiaAIContext?.()?.userId === requestUserId) {
+      setStatus(error?.message || "Falha ao gerar imagem.", true);
+    }
   } finally {
-    generating = false;
-    generateButton.disabled = !pipeline;
+    if (requestToken === generationToken) {
+      generating = false;
+      generateButton.disabled = !pipeline;
+    }
   }
 }
 
@@ -237,6 +246,19 @@ downloadButton.addEventListener("click", () => {
   link.href = outputUrl;
   link.download = "kairvexia-imagem-ia.png";
   link.click();
+});
+window.addEventListener("kairvexia:account-changed", () => {
+  generationToken++;
+  generating = false;
+  refreshProducts();
+  promptField.value = "";
+  if (outputUrl) URL.revokeObjectURL(outputUrl);
+  outputUrl = null;
+  output.removeAttribute("src");
+  output.hidden = true;
+  downloadButton.disabled = true;
+  generateButton.disabled = !pipeline;
+  setStatus("Conta alterada. A imagem e os dados da conta anterior foram removidos.");
 });
 window.addEventListener("beforeunload", () => {
   if (outputUrl) URL.revokeObjectURL(outputUrl);
