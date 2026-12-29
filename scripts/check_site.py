@@ -125,6 +125,28 @@ def check_inline_scripts(path):
     return True
 
 
+
+def check_external_scripts():
+    scripts = (
+        "ai.js", "images.js", "campaigns.js", "reports.js",
+        "catalog-tools.js", "qr.js", "pwa.js", "sw.js"
+    )
+    for script_name in scripts:
+        script_path = ROOT / script_name
+        if not script_path.is_file():
+            return fail(f"Missing required JavaScript file: {script_name}")
+        result = subprocess.run(
+            ["node", "--check", "--input-type=module"],
+            input=script_path.read_text(encoding="utf-8"),
+            capture_output=True,
+            text=True,
+        )
+        if result.returncode:
+            return fail(f"{script_name}: JavaScript syntax error: {result.stderr.strip()}")
+    print("PASS: external JavaScript syntax checks")
+    return True
+
+
 def main():
     all_source = "\\n".join(path.read_text(encoding="utf-8") for path in HTML_FILES if path.exists())
     if re.search(r"service_role|sb_secret_", all_source, re.IGNORECASE):
@@ -229,7 +251,8 @@ def main():
 
     results = [check_html(path) for path in HTML_FILES]
     inline_results = [check_inline_scripts(path) for path in HTML_FILES]
-    if all(results) and all(inline_results):
+    external_scripts_ok = check_external_scripts()
+    if all(results) and all(inline_results) and external_scripts_ok:
         print("PASS: static site checks completed.")
         return 0
     return 1
