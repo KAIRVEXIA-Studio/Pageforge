@@ -935,7 +935,9 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
   }
   async function loadCloudAppearance(){
     if(!currentUser)return;
+    const requestedUserId=currentUser.id;
     const {data,error}=await db.from("site_settings").select("settings").eq("id","admin").maybeSingle();
+    if(currentUser?.id!==requestedUserId)return;
     if(error){byId("cloudSettingsStatus").textContent="Não foi possível carregar as configurações da nuvem: "+error.message;return;}
     if(!data?.settings)return;
     appearance={...appearanceDefaults,...data.settings,tabColors:data.settings.tabColors||{}};
@@ -943,10 +945,12 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
     applyAppearance();syncAppearanceControls();
     if(appearance.backgroundPath){
       const {data:signed,error:signedError}=await db.storage.from(APPEARANCE_BUCKET).createSignedUrl(appearance.backgroundPath,3600);
+      if(currentUser?.id!==requestedUserId)return;
       if(!signedError&&signed?.signedUrl){
         try{
           const response=await fetch(signed.signedUrl);
-          if(response.ok){const blob=await response.blob();try{await saveBackgroundBlob(blob);}catch(e){}showBackgroundBlob(blob,appearance.backgroundMediaType);}
+          if(currentUser?.id!==requestedUserId)return;
+          if(response.ok){const blob=await response.blob();if(currentUser?.id!==requestedUserId)return;try{await saveBackgroundBlob(blob,"background");}catch(e){}if(currentUser?.id===requestedUserId)showBackgroundBlob(blob,appearance.backgroundMediaType);}
         }catch(e){}
       }
     }
