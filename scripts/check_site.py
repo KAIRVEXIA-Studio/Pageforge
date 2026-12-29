@@ -66,6 +66,9 @@ def check_html(path):
         if "resetProductForm();" not in source or "async function handleSession(session)" not in source:
             fail("painel.html: the product editor must reset when the active account changes")
             return False
+        if "await handleSession(null);" not in source:
+            fail("painel.html: logout must run the shared account cleanup path")
+            return False
         if "const operationUserId=currentUser.id" not in source or '.eq("user_id",operationUserId)' not in source:
             fail("painel.html: product writes must remain bound to the account that started the operation")
             return False
