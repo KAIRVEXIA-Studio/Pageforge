@@ -181,8 +181,13 @@ function initReports(){
   window.addEventListener("kairvexia:account-changed",()=>{
     reportState.scenarios=[];
     reportState.lastCalculation=null;
+    $r("reportProduct").value="";
     $r("reportProductName").value="";
     $r("reportPrice").value="";
+    $r("reportRate").value="";
+    $r("reportSales").value="";
+    $r("reportTarget").value="";
+    $r("reportPeriod").value="30";
     reportProducts();
     loadReportScenarios();
     renderCalculation({commissionPerSale:0,totalCommission:0,grossRevenue:0,salesForTarget:0});
