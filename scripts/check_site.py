@@ -69,6 +69,9 @@ def check_html(path):
         if "await handleSession(null);" not in source:
             fail("painel.html: logout must run the shared account cleanup path")
             return False
+        if "catch(queryError)" not in source or "Falha de conexão ao carregar produtos:" not in source:
+            fail("painel.html: unexpected catalog query failures must be handled without leaving stale UI")
+            return False
         if "productsLoadedForUserId!==operationUserId" not in source or "existingKeys.has(duplicateKey)" not in source:
             fail("painel.html: bulk imports must recheck catalog readiness and duplicates at commit time")
             return False
