@@ -163,6 +163,20 @@ def main():
         if required not in catalog_source:
             fail(f"catalog-tools.js: missing CSV catalog feature: {required}")
             return 1
+    if '"kairvexiaCampaigns:"+ctx.userId' not in (ROOT / "campaigns.js").read_text(encoding="utf-8"):
+        fail("campaigns.js: campaign storage must be scoped to the authenticated UID")
+        return 1
+    campaigns_source = (ROOT / "campaigns.js").read_text(encoding="utf-8")
+    if "generationToken=++state.generationToken" not in campaigns_source or "if(state.generationToken===generationToken)" not in campaigns_source:
+        fail("campaigns.js: AI generation must be invalidated safely when the account changes")
+        return 1
+    if '"kairvexiaReportScenarios:"+ctx.userId' not in reports_source:
+        fail("reports.js: report scenarios must be scoped to the authenticated UID")
+        return 1
+    if not all(f'$r("{field}").value=""' in reports_source for field in ("reportProduct", "reportProductName", "reportPrice", "reportRate", "reportSales", "reportTarget")):
+        fail("reports.js: report inputs must be cleared when the account changes")
+        return 1
+
     for script_name in ("ai.js", "images.js", "campaigns.js", "reports.js", "catalog-tools.js", "qr.js", "pwa.js", "sw.js"):
         script_path = ROOT / script_name
         if not script_path.is_file():
