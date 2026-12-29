@@ -69,6 +69,9 @@ def check_html(path):
         if "await handleSession(null);" not in source:
             fail("painel.html: logout must run the shared account cleanup path")
             return False
+        if "productsLoadedForUserId!==operationUserId" not in source or "existingKeys.has(duplicateKey)" not in source:
+            fail("painel.html: bulk imports must recheck catalog readiness and duplicates at commit time")
+            return False
         if "const operationUserId=currentUser.id" not in source or '.eq("user_id",operationUserId)' not in source:
             fail("painel.html: product writes must remain bound to the account that started the operation")
             return False
