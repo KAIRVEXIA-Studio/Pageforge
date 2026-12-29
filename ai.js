@@ -14,6 +14,7 @@ const resultField = byId("aiResult");
 let generator = null;
 let pipelineFactory = null;
 let loadingPromise = null;
+let generationToken = 0;
 
 function setStatus(message, isError = false) {
   status.textContent = message;
@@ -67,9 +68,9 @@ async function reportStorageAvailability() {
 
 function refreshProductOptions() {
   const context = window.kairvexiaAIContext?.();
-  if (!context?.authenticated) return;
   const selected = productSelect.value;
   productSelect.replaceChildren(new Option("Nenhum produto selecionado", ""));
+  if (!context?.authenticated) return;
   for (const product of context.products || []) {
     const option = new Option(
       [product.name, product.plataform, product.price].filter(Boolean).join(" • "),
@@ -200,16 +201,19 @@ function buildPrompt() {
 
 async function generateContent() {
   const context = window.kairvexiaAIContext?.();
-  if (!context?.authenticated) {
+  if (!context?.authenticated || !context.userId) {
     resultStatus.textContent = "Sessão não encontrada. Faça login novamente.";
     return;
   }
 
+  const requestToken = ++generationToken;
+  const requestUserId = context.userId;
   generateButton.disabled = true;
   copyButton.disabled = true;
   resultStatus.textContent = "Preparando a geração...";
   try {
     const model = await loadModel();
+    if (requestToken !== generationToken || window.kairvexiaAIContext?.()?.userId !== requestUserId) return;
     resultStatus.textContent = "Gerando no próprio dispositivo. Aguarde...";
     const messages = [
       {
@@ -246,13 +250,16 @@ async function generateContent() {
       .replace(/^\s*<think>[\s\S]*?<\/think>\s*/i, "")
       .trim();
     if (!text) throw new Error("O modelo não retornou texto. Tente novamente com instruções mais simples.");
+    if (requestToken !== generationToken || window.kairvexiaAIContext?.()?.userId !== requestUserId) return;
     resultField.value = text;
     copyButton.disabled = false;
     resultStatus.textContent = "Conteúdo gerado. Revise as informações antes de publicar.";
   } catch (error) {
-    resultStatus.textContent = error?.message || "Falha ao gerar conteúdo.";
+    if (requestToken === generationToken && window.kairvexiaAIContext?.()?.userId === requestUserId) {
+      resultStatus.textContent = error?.message || "Falha ao gerar conteúdo.";
+    }
   } finally {
-    generateButton.disabled = !generator;
+    if (requestToken === generationToken) generateButton.disabled = !generator;
   }
 }
 
@@ -279,3 +286,11 @@ copyButton.addEventListener("click", async () => {
 byId("aiProductSelect").addEventListener("focus", refreshProductOptions);
 document.querySelector('[data-section="ia"]')?.addEventListener("click", refreshProductOptions);
 window.addEventListener("kairvexia:products-updated", refreshProductOptions);
+window.addEventListener("kairvexia:account-changed", () => {
+  generationToken++;
+  refreshProductOptions();
+  resultField.value = "";
+  copyButton.disabled = true;
+  resultStatus.textContent = "Conta alterada. O resultado anterior foi removido.";
+  generateButton.disabled = !generator;
+});
