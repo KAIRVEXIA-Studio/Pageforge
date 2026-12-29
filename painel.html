@@ -1199,12 +1199,15 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
     const item=products.find(p=>p.id===id);
     if(!item||!confirm('Excluir "'+(item.name||"este produto")+'"? Esta ação não pode ser desfeita.'))return;
     if(!currentUser){message("productMessage","Faça login novamente.",true);return;}
+    const operationUserId=currentUser.id;
     try{
-      const {error}=await db.from("Products").delete().eq("id",id).eq("user_id",currentUser.id);
+      const {error}=await db.from("Products").delete().eq("id",id).eq("user_id",operationUserId);
+      if(currentUser?.id!==operationUserId)return;
       if(error){message("productMessage","Erro ao excluir: "+error.message,true);return;}
-      await loadProducts();message("productMessage","Produto excluído.");
+      await loadProducts();
+      if(currentUser?.id===operationUserId)message("productMessage","Produto excluído.");
     }catch(error){
-      message("productMessage","Falha inesperada ao excluir: "+(error?.message||"verifique sua conexão."),true);
+      if(currentUser?.id===operationUserId)message("productMessage","Falha inesperada ao excluir: "+(error?.message||"verifique sua conexão."),true);
     }
   }
   byId("loginForm").addEventListener("submit",async event=>{
