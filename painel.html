@@ -956,6 +956,7 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
     products: currentUser?.id ? products.map(({id,name,plataform,category,price,description,link,sales,image}) => ({id,name,plataform,category,price,description,link,sales,image})) : []
   });
   let editingId = null;
+  let productSaveToken = 0;
   const platformSections = {
     "Mercado Livre":"mercadolivre",
     "Shopee":"shopee",
@@ -981,6 +982,7 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
     const activeUserId=currentUser?.id||null;
     if(sessionInitialized&&nextUserId===activeUserId)return;
     sessionInitialized=true;
+    productSaveToken++;
     currentUser=user;
     products=[];
     resetProductForm();
@@ -1165,8 +1167,9 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
     event.preventDefault();
     if(!currentUser){message("productMessage","Faça login novamente.",true);return;}
     const operationUserId=currentUser.id;
+    const saveToken=++productSaveToken;
     const payload={
-      name:byId("productName").value.trim(),
+      name:byId("productName".value.trim(),
       plataform:byId("productPlatform").value,
       category:byId("productCategory").value.trim()||null,
       price:byId("productPrice").value.trim()||null,
@@ -1191,8 +1194,10 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
     }catch(error){
       if(currentUser?.id===operationUserId)message("productMessage","Falha inesperada ao salvar: "+(error?.message||"verifique sua conexão."),true);
     }finally{
-      button.disabled=false;
-      button.textContent=editingId?"Salvar alterações":"Salvar produto";
+      if(currentUser?.id===operationUserId&&productSaveToken===saveToken){
+        button.disabled=false;
+        button.textContent=editingId?"Salvar alterações":"Salvar produto";
+      }
     }
   }
   async function deleteProduct(id){
