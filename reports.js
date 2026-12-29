@@ -15,7 +15,6 @@ function parseCatalogPrice(value){
   let raw=String(value??"").trim().replace(/[^0-9,.-]/g,"");
   if(!raw)return null;
   if(raw.includes(","))raw=raw.replace(/\./g,"").replace(",",".");
-  if(/^\s*[=+\-@]/.test(text))text="'"+text;
   const number=Number(raw);
   return Number.isFinite(number)&&number>=0?number:null;
 }
@@ -141,6 +140,7 @@ function saveReportScenario(){
 }
 function csvCell(value){
   let text=String(value??"");
+  if(/^\s*[=+\-@]/.test(text))text="'"+text;
   if(/^\s*[=+\-@]/.test(text))text="'"+text;
   return '"'+text.replace(/"/g,'""')+'"';
 }
