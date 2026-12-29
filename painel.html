@@ -743,6 +743,7 @@ async function loadBackgroundBlob(){
 }
 async function selectBackgroundFile(file,type){
   if(!file)return;
+  const mediaKey=appearanceMediaKey(),storageKey=appearanceStorageKey();
   if(file.size>50*1024*1024){alert('O arquivo precisa ter no máximo 50 MB.');return;}
   if(type==='image'&&!file.type.startsWith('image/')){alert('Escolha um arquivo de imagem.');return;}
   if(type==='video'){
@@ -751,13 +752,15 @@ async function selectBackgroundFile(file,type){
     const probe=document.createElement('video');probe.preload='metadata';probe.src=tempUrl;
     await new Promise(resolve=>{probe.onloadedmetadata=resolve;probe.onerror=resolve;});
     const duration=probe.duration;URL.revokeObjectURL(tempUrl);
+    if(mediaKey!==appearanceMediaKey())return;
     if(!Number.isFinite(duration)){alert('Não foi possível ler a duração deste vídeo.');return;}
     if(duration>10.05){alert('O vídeo precisa ter no máximo 10 segundos.');return;}
   }
   try{
-    await saveBackgroundBlob(file,appearanceMediaKey());
+    await saveBackgroundBlob(file,mediaKey);
+    if(mediaKey!==appearanceMediaKey()||storageKey!==appearanceStorageKey())return;
     appearance.backgroundMediaType=type;
-    localStorage.setItem(appearanceStorageKey(),JSON.stringify(appearance));
+    localStorage.setItem(storageKey,JSON.stringify(appearance));
     showBackgroundBlob(file,type);
     if(window.kairvexiaUploadBackground&&window.kairvexiaCanSyncAppearance?.()){
       const result=await window.kairvexiaUploadBackground(file,type);
@@ -864,15 +867,18 @@ $('chooseBackgroundVideo').addEventListener('click',()=>$('backgroundVideoFile')
 $('backgroundImageFile').addEventListener('change',event=>selectBackgroundFile(event.target.files[0],'image'));
 $('backgroundVideoFile').addEventListener('change',event=>selectBackgroundFile(event.target.files[0],'video'));
 $('removeBackgroundMedia').addEventListener('click',async()=>{
+  const mediaKey=appearanceMediaKey(),storageKey=appearanceStorageKey();
   if(window.kairvexiaRemoveCloudBackground&&window.kairvexiaCanSyncAppearance?.()){
     const result=await window.kairvexiaRemoveCloudBackground();
+    if(storageKey!==appearanceStorageKey())return;
     $('cloudSettingsStatus').textContent=result.ok?'Fundo removido da nuvem.':'Não foi possível remover o fundo da nuvem: '+result.error;
     if(!result.ok)return;
   }
-  try{await deleteBackgroundBlob(appearanceMediaKey());}catch(e){}
+  try{await deleteBackgroundBlob(mediaKey);}catch(e){}
+  if(storageKey!==appearanceStorageKey())return;
   appearance.backgroundMediaType='';
   appearance.backgroundPath='';
-  try{localStorage.setItem('kairvexiaStudioAppearance',JSON.stringify(appearance));}catch(e){}
+  try{localStorage.setItem(storageKey,JSON.stringify(appearance));}catch(e){}
   showBackgroundBlob(null,'');
 });
 $('closeSettings').addEventListener('click',closeSettings);
@@ -880,14 +886,17 @@ $('settingsOverlay').addEventListener('click',event=>{if(event.target===$('setti
 $('tabPicker').addEventListener('change',updateTabColorControl);
 $('saveSettings').addEventListener('click',saveAppearance);
 $('resetSettings').addEventListener('click',async()=>{
+  const mediaKey=appearanceMediaKey(),storageKey=appearanceStorageKey();
   if(window.kairvexiaRemoveCloudBackground&&window.kairvexiaCanSyncAppearance?.()){
     const removed=await window.kairvexiaRemoveCloudBackground();
+    if(storageKey!==appearanceStorageKey())return;
     $('cloudSettingsStatus').textContent=removed.ok?'Fundo removido da nuvem.':'Não foi possível remover o fundo da nuvem: '+removed.error;
     if(!removed.ok)return;
   }
-  try{await deleteBackgroundBlob();}catch(e){}
+  try{await deleteBackgroundBlob(mediaKey);}catch(e){}
+  if(storageKey!==appearanceStorageKey())return;
   appearance={...appearanceDefaults,tabColors:{}};
-  try{localStorage.removeItem(appearanceStorageKey());}catch(e){}
+  try{localStorage.removeItem(storageKey);}catch(e){}
   applyAppearance();syncAppearanceControls();
   if(window.kairvexiaSaveCloudAppearance&&window.kairvexiaCanSyncAppearance?.()){
     const result=await window.kairvexiaSaveCloudAppearance();
