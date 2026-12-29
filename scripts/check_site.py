@@ -239,6 +239,13 @@ def main():
             fail(f"Missing required JavaScript file: {script_name}")
             return 1
 
+    service_worker = ROOT / "sw.js"
+    service_worker_source = service_worker.read_text(encoding="utf-8")
+    for script_name in ("campaigns.js", "reports.js", "catalog-tools.js", "qr.js"):
+        if f'"./{script_name}"' not in service_worker_source or f'endsWith("/{script_name}")' not in service_worker_source:
+            fail(f"sw.js: offline cache is missing a panel module: {script_name}")
+            return 1
+
     native_prepare = ROOT / "scripts" / "prepare-native.mjs"
     if not native_prepare.is_file():
         fail("Missing Android asset preparation script: scripts/prepare-native.mjs")
