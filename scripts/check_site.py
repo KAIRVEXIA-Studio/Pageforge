@@ -224,6 +224,15 @@ def main():
         fail("reports.js: CSV exports must neutralize spreadsheet formulas")
         return 1
     panel_source = (ROOT / "painel.html").read_text(encoding="utf-8")
+    if "function appearanceStorageKey()" not in panel_source or '"kairvexiaStudioAppearance:"+context.userId' not in panel_source:
+        fail("painel.html: local appearance settings must be scoped to the authenticated account")
+        return False
+    if "function appearanceMediaKey()" not in panel_source or '"background:"+context.userId' not in panel_source:
+        fail("painel.html: custom background media must be scoped to the authenticated account")
+        return False
+    if "const requestedUserId=currentUser.id" not in panel_source or "if(currentUser?.id!==requestedUserId)return;" not in panel_source:
+        fail("painel.html: cloud appearance loads must be discarded after account switches")
+        return False
     if "let productSaveToken = 0;" not in panel_source or "productSaveToken===saveToken" not in panel_source:
         fail("painel.html: stale product saves must not unlock a newer account form")
         return 1
