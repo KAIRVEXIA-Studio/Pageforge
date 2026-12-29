@@ -189,6 +189,9 @@ def main():
         fail("reports.js: report inputs must be cleared when the account changes")
         return 1
 
+    if "generation!==catalogCsvState.generation" not in catalog_source or "catalogCsvState.generation++" not in catalog_source:
+        fail("catalog-tools.js: asynchronous CSV reads must be discarded after an account change")
+        return 1
     if 'window.addEventListener("kairvexia:account-changed"' not in catalog_source:
         fail("catalog-tools.js: pending CSV imports must be cleared when the account changes")
         return 1
