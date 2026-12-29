@@ -368,6 +368,7 @@ body:not(.authenticated) .layout,body:not(.authenticated) .settings-overlay{disp
     <button data-section="bot"><span class="ico">◈</span>Bot e automações</button>
     <button data-section="ia"><span class="ico">✦</span>Estúdio IA</button>
     <button data-section="campanhas"><span class="ico">↗</span>Campanhas</button>
+    <button data-section="vendas"><span class="ico">R$</span>Vendas e saldo</button>
     <button data-section="conteudo"><span class="ico">✎</span>Central de conteúdo</button>
     <button data-section="relatorios"><span class="ico">▤</span>Relatórios</button>
     <button data-section="config"><span class="ico">⚙</span>Configurações</button>
@@ -383,6 +384,14 @@ body:not(.authenticated) .layout,body:not(.authenticated) .settings-overlay{disp
       <div class="metric"><small>Produtos cadastrados</small><strong>—</strong><div class="hint">Aguardando conexão com a base de produtos</div></div>
       <div class="metric"><small>Plataformas conectadas</small><strong>0</strong><div class="hint">Conexões oficiais ainda não configuradas</div></div>
       <div class="metric"><small>Campanhas ativas</small><strong>0</strong><div class="hint">Módulo de campanhas ainda não ativado</div></div>
+    </div>
+    <div class="panel">
+      <div class="campaign-output-head"><div><h2>Resumo de vendas e comissões</h2><p class="sub">Acompanhe seus registros de vendas e o dinheiro em cada etapa.</p></div><button class="action" type="button" onclick="document.querySelector('[data-section=vendas]').click()">Abrir vendas e saldo</button></div>
+      <div class="grid report-results">
+        <div class="metric"><small>Comissões registradas</small><strong id="overviewSalesCommission">R$ 0,00</strong><div class="hint">Sem vendas canceladas</div></div>
+        <div class="metric"><small>Aguardando aprovação</small><strong id="overviewSalesPending">R$ 0,00</strong><div class="hint">Ainda não liberadas</div></div>
+        <div class="metric"><small>Já recebido</small><strong id="overviewSalesPaid">R$ 0,00</strong><div class="hint">Marcado como recebido</div></div>
+      </div>
     </div>
     <div class="panel"><h2>Áreas do Kairvexia Studio</h2><p class="sub">Cada área terá uma função específica. Primeiro montamos a estrutura; depois conectamos os serviços reais.</p>
       <div class="modules">
@@ -564,6 +573,41 @@ body:not(.authenticated) .layout,body:not(.authenticated) .settings-overlay{disp
       <div class="actions"><button class="action" id="saveContentCampaign" type="button">Salvar como campanha</button><button class="action secondary" id="downloadContent" type="button">Baixar pacote .txt</button></div>
     </div>
     <div class="notice">Importante: os textos são sugestões automáticas baseadas nos dados cadastrados. Confira preço, estoque, condições e regras da plataforma antes de publicar. Nenhuma postagem é enviada automaticamente.</div>
+  </section>
+
+  <section id="vendas" class="section">
+    <div class="heading"><h1>Vendas e saldo</h1><p>Registre suas vendas, acompanhe as comissões e veja o que está pendente, liberado ou recebido.</p></div>
+    <div class="notice">Este é um controle manual por enquanto. O Kairvexia ainda não recebe vendas automaticamente das plataformas. Registre os valores conferidos nos painéis oficiais. Os dados ficam salvos neste navegador e separados por conta.</div>
+    <div class="grid report-results">
+      <div class="metric"><small>Valor total das vendas</small><strong id="salesGrossTotal">R$ 0,00</strong><div class="hint">Vendas não canceladas</div></div>
+      <div class="metric"><small>Comissões registradas</small><strong id="salesCommissionTotal">R$ 0,00</strong><div class="hint">Estimativa registrada manualmente</div></div>
+      <div class="metric"><small>Aguardando aprovação</small><strong id="salesPendingTotal">R$ 0,00</strong><div class="hint">Comissão pendente</div></div>
+      <div class="metric"><small>Liberado para saque</small><strong id="salesApprovedTotal">R$ 0,00</strong><div class="hint">Ainda não marcado como recebido</div></div>
+      <div class="metric"><small>Já recebido</small><strong id="salesPaidTotal">R$ 0,00</strong><div class="hint">Comissões pagas</div></div>
+      <div class="metric"><small>Vendas registradas</small><strong id="salesCount">0</strong><div class="hint">Registros não cancelados</div></div>
+    </div>
+    <div class="panel">
+      <h2>Registrar uma venda</h2>
+      <p class="sub">Informe os dados que aparecem no painel da plataforma ou no programa de afiliados.</p>
+      <form id="salesEntryForm" class="report-form">
+        <label>Produto do catálogo (opcional)<select id="saleProduct"><option value="">Venda sem produto do catálogo</option></select></label>
+        <label>Nome do produto<input id="saleProductName" type="text" maxlength="120" placeholder="Ex.: Fone Bluetooth"></label>
+        <label>Plataforma<select id="salePlatform"><option value="">Selecionar plataforma</option><option>Mercado Livre</option><option>Shopee</option><option>Amazon</option><option>SHEIN</option><option>Outra</option></select></label>
+        <label>Código do pedido (opcional)<input id="saleOrder" type="text" maxlength="100" placeholder="Identificador do pedido"></label>
+        <label>Data da venda<input id="saleDate" type="date" required></label>
+        <label>Valor da venda (R$)<input id="saleAmount" type="number" min="0.01" step="0.01" required inputmode="decimal" placeholder="0,00"></label>
+        <label>Comissão (R$)<input id="saleCommission" type="number" min="0" step="0.01" required inputmode="decimal" placeholder="0,00"></label>
+        <label>Situação da comissão<select id="saleStatus"><option value="pending">Aguardando aprovação</option><option value="approved">Liberado para saque</option><option value="paid">Recebido</option><option value="cancelled">Cancelado</option></select></label>
+        <div class="actions report-wide"><button class="action" type="submit">＋ Registrar venda</button><button class="action secondary" id="exportSalesLedger" type="button">Exportar vendas em CSV</button></div>
+      </form>
+      <p id="salesStatus" class="sub" role="status">Os registros serão salvos na conta atual neste dispositivo.</p>
+    </div>
+    <div class="panel">
+      <div class="campaign-output-head"><div><h2>Histórico de vendas</h2><p class="sub">Altere a situação de uma comissão quando o painel oficial atualizar.</p></div>
+        <label>Filtrar<select id="saleFilterStatus"><option value="all">Todas</option><option value="pending">Aguardando aprovação</option><option value="approved">Liberado para saque</option><option value="paid">Recebido</option><option value="cancelled">Cancelado</option></select></label>
+      </div>
+      <div id="salesLedgerList" class="campaign-board"><div class="product-empty">Carregando registros...</div></div>
+    </div>
   </section>
 
   <section id="relatorios" class="section">
@@ -1372,6 +1416,7 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
 <script type="module" src="./images.js"></script>
 <script type="module" src="./campaigns.js"></script>
 <script type="module" src="./reports.js"></script>
+<script type="module" src="./sales.js"></script>
 <script type="module" src="./catalog-tools.js"></script>
 
 <script src="./pwa.js" defer></script>
