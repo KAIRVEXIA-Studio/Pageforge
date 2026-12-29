@@ -1,4 +1,5 @@
 from html.parser import HTMLParser
+import json
 from pathlib import Path
 import re
 import sys
@@ -153,7 +154,40 @@ def check_external_scripts():
     return True
 
 
+def check_node_project():
+    package_path = ROOT / "package.json"
+    lock_path = ROOT / "package-lock.json"
+    if not package_path.is_file() or not lock_path.is_file():
+        return fail("package.json and package-lock.json are required")
+    try:
+        package = json.loads(package_path.read_text(encoding="utf-8"))
+        lock = json.loads(lock_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        return fail(f"Invalid npm project metadata: {error}")
+    root_package = lock.get("packages", {}).get("")
+    if lock.get("lockfileVersion") != 3 or not isinstance(root_package, dict):
+        return fail("package-lock.json must be a valid npm lockfile v3")
+    for section in ("dependencies", "devDependencies"):
+        if package.get(section, {}) != root_package.get(section, {}):
+            return fail(f"package-lock.json root {section} do not match package.json")
+    if package.get("engines", {}) != root_package.get("engines", {}):
+        return fail("package-lock.json root engines do not match package.json")
+    if package.get("packageManager") != "npm@11.21.3":
+        return fail("package.json must pin npm@11.21.3")
+    scripts = package.get("scripts", {})
+    if not all(name in scripts for name in ("prepare:native", "check:js", "test", "verify")):
+        return fail("package.json is missing required developer verification scripts")
+    for workflow_name in (".github/workflows/android-lite.yml", ".github/workflows/site-check.yml"):
+        workflow = ROOT / workflow_name
+        if not workflow.is_file() or "npm ci" not in workflow.read_text(encoding="utf-8"):
+            return fail(f"{workflow_name}: CI must install from package-lock.json with npm ci")
+    print("PASS: npm lockfile, scripts and CI installation")
+    return True
+
+
 def main():
+    if not check_node_project():
+        return 1
     all_source = "\\n".join(path.read_text(encoding="utf-8") for path in HTML_FILES if path.exists())
     if re.search(r"service_role|sb_secret_", all_source, re.IGNORECASE):
         fail("A Supabase secret/service-role key pattern was found in public HTML.")
