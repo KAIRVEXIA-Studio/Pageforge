@@ -948,6 +948,7 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
   let currentUser = null;
   let sessionInitialized = false;
   let products = [];
+  let productsLoadedForUserId = null;
   // Os produtos já foram carregados com filtro pelo UID da sessão e protegidos por RLS.
   // A IA pode ser usada por qualquer conta autenticada, sempre com o catálogo daquela conta.
   window.kairvexiaAIContext = () => ({
@@ -985,6 +986,7 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
     productSaveToken++;
     currentUser=user;
     products=[];
+    productsLoadedForUserId=null;
     byId("productSearch").value="";
     byId("productFilterPlatform").value="";
     byId("productSort").value="name-asc";
@@ -1004,6 +1006,7 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
   async function loadProducts(){
     const requestedUserId=currentUser?.id;
     if(!requestedUserId)return;
+    productsLoadedForUserId=null;
     message("productMessage","Atualizando catálogo...");
     const {data,error}=await db.from("Products").select("id,plataform,category,name,image,price,description,link,sales,user_id").eq("user_id",requestedUserId).order("name",{ascending:true});
     // Uma resposta atrasada de outra conta nunca pode substituir o catálogo atual.
@@ -1016,6 +1019,7 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
       return;
     }
     products=data||[];
+    productsLoadedForUserId=requestedUserId;
     renderProducts();
     message("productMessage",products.length+" produto(s) carregado(s).");
     window.dispatchEvent(new CustomEvent("kairvexia:products-updated"));
@@ -1026,11 +1030,16 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
     if(!Array.isArray(rows)||rows.length<1||rows.length>100)return {ok:false,error:"A importação aceita de 1 a 100 produtos por vez."};
     const allowedPlatforms=["Mercado Livre","Shopee","Amazon","SHEIN","Outra"];
     const operationUserId=currentUser.id;
+    if(productsLoadedForUserId!==operationUserId)return {ok:false,error:"Aguarde o catálogo desta conta terminar de carregar antes de importar."};
+    const existingKeys=new Set(products.map(item=>normalizeCatalogSearch(item.name)+"|"+normalizeCatalogSearch(item.plataform)));
     const payload=[];
     for(const row of rows){
       const name=String(row?.name||"").trim();
       if(!name||name.length>180)return {ok:false,error:"Cada produto precisa de nome com até 180 caracteres."};
       const platform=allowedPlatforms.includes(row.plataform)?row.plataform:"Outra";
+      const duplicateKey=normalizeCatalogSearch(name)+"|"+normalizeCatalogSearch(platform);
+      if(existingKeys.has(duplicateKey))return {ok:false,error:"O produto \""+name+"\" já existe nesta conta e plataforma. Atualize o catálogo e remova a duplicata da planilha."};
+      existingKeys.add(duplicateKey);
       const sales=Number(row.sales??0);
       if(!Number.isInteger(sales)||sales<0)return {ok:false,error:"O campo vendas precisa ser um número inteiro não negativo."};
       const clean=(value,max)=>{const result=String(value??"").trim();return result?result.slice(0,max):null;};
