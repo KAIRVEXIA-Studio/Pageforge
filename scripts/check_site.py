@@ -214,7 +214,7 @@ def main():
     if "generation: 0" not in catalog_source or "const generation=catalogCsvState.generation" not in catalog_source:
         fail("catalog-tools.js: CSV generation token must start at zero and guard imports")
         return 1
-    if "if(/^\\\\s*[=+\\\\-@]/.test(text))" not in reports_source:
+    if r"if(/^\\s*[=+\\-@]/.test(text))" not in reports_source:
         fail("reports.js: CSV exports must neutralize spreadsheet formulas")
         return 1
     panel_source = (ROOT / "painel.html").read_text(encoding="utf-8")
