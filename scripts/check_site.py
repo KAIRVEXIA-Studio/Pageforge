@@ -167,11 +167,17 @@ def main():
     if "onnx-community/Qwen2.5-0.5B-Instruct" not in ai_source or "dtype: \"q4\"" not in ai_source:
         fail("ai.js: expected pinned local model configuration is missing")
         return 1
+    if 'window.addEventListener("kairvexia:account-changed"' not in ai_source or "generationToken++" not in ai_source or "requestToken !== generationToken" not in ai_source:
+        fail("ai.js: account changes must clear prior output and discard stale generation results")
+        return 1
     image_script = ROOT / "images.js"
     if not image_script.is_file():
         fail("Missing required file: images.js")
         return 1
     image_source = image_script.read_text(encoding="utf-8")
+    if 'window.addEventListener("kairvexia:account-changed"' not in image_source or "generationToken++" not in image_source or "requestToken !== generationToken" not in image_source:
+        fail("images.js: account changes must clear prior images and discard stale generation results")
+        return 1
     for required in ("@huggingface/diffusers@0.0.1-preview.2", "prism-ml/bonsai-image-ternary-4B-mlx-2bit", "checkAvailability", "pipeline.dispose()", "No Android, teste primeiro a compatibilidade WebGPU.", "checkImageCompatibility", "enable_model_cpu_offload"):
         if required not in image_source:
             fail(f"images.js: missing required image-generation configuration: {required}")
