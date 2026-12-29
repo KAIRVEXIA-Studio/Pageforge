@@ -77,25 +77,18 @@ python -m http.server 8000
 
 Acesse `http://localhost:8000`.
 
-Verificações disponíveis:
+Requisitos: Node.js 24 ou superior e npm 11.21.3. O projeto mantém `package-lock.json` (lockfile v3) e fixa as dependências transitivas.
 
 ```bash
+npm ci
+npm run verify
 python scripts/check_site.py
-node --check ai.js
-node --check images.js
-node --check campaigns.js
-node --check reports.js
-node --check catalog-tools.js
-node --check qr.js
-node --check sales.js
-node --check pwa.js
-node --check sw.js
-node scripts/test_campaign_parser.mjs
-node scripts/test_catalog_csv.mjs
-node scripts/test_qr.mjs
+python -m http.server 8000
 ```
 
-O workflow Android instala as dependências e gera um APK debug. O projeto ainda não contém um `package-lock.json`; portanto, a instalação transitiva não está totalmente travada/reprodutível. Não publicar uma versão de produção antes de adicionar e revisar o lockfile e usar `npm ci`.
+Acesse `http://localhost:8000`. Para preparar os arquivos web destinados ao Capacitor, execute `npm run prepare:native`.
+
+Use sempre `npm ci` para instalações reproduzíveis. Ao adicionar, remover ou atualizar dependências, altere `package.json` e `package-lock.json` juntos. O CI valida o lockfile com uma instalação limpa antes de compilar o Android.
 
 ## 6. Fluxo de contribuição recomendado
 
