@@ -176,6 +176,9 @@ def main():
     if "generationToken=++state.generationToken" not in campaigns_source or "if(state.generationToken===generationToken)" not in campaigns_source:
         fail("campaigns.js: AI generation must be invalidated safely when the account changes")
         return 1
+    if not all(f'$c("{field}").value=""' in campaigns_source for field in ("contentProduct", "contentExtra", "contentCampaignDate")):
+        fail("campaigns.js: account changes must clear the previous account's campaign form")
+        return 1
     if '"kairvexiaReportScenarios:"+ctx.userId' not in reports_source:
         fail("reports.js: report scenarios must be scoped to the authenticated UID")
         return 1
