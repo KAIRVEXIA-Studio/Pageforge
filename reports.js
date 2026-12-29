@@ -140,7 +140,8 @@ function saveReportScenario(){
   if(persistReportScenarios())$r("reportStatus").textContent="Cenário salvo neste navegador, separado pela sua conta.";
 }
 function csvCell(value){
-  const text=String(value??"");
+  let text=String(value??"");
+  if(/^\\s*[=+\\-@]/.test(text))text="'"+text;
   return '"'+text.replace(/"/g,'""')+'"';
 }
 function exportReportScenarios(){
