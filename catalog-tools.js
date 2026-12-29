@@ -1,6 +1,6 @@
 /* Ferramentas CSV do catálogo. Importação em lote usa apenas a sessão autenticada atual. */
 const $cat = id => document.getElementById(id);
-const catalogCsvState = { rows: [], issues: [], fileName: "" };
+const catalogCsvState = { rows: [], issues: [], fileName: "", generation: 0 };
 
 function catalogContext(){
   try{return window.kairvexiaAIContext?.()||null;}catch{return null;}
@@ -177,6 +177,7 @@ function exportCatalog(){
   $cat("catalogImportPreview").textContent=products.length+" produto(s) exportado(s) para CSV.";
 }
 async function importCatalog(){
+  const generation=catalogCsvState.generation;
   const rows=catalogCsvState.rows;
   if(!rows.length)return;
   const importer=window.kairvexiaBulkInsertProducts;
@@ -184,6 +185,7 @@ async function importCatalog(){
   const button=$cat("confirmCatalogImport");button.disabled=true;button.textContent="Importando...";
   try{
     const result=await importer(rows);
+    if(generation!==catalogCsvState.generation)return;
     if(!result?.ok)throw new Error(result?.error||"A importação não foi concluída.");
     catalogCsvState.rows=[];catalogCsvState.issues=[];catalogCsvState.fileName="";
     $cat("catalogCsvFile").value="";
@@ -191,6 +193,7 @@ async function importCatalog(){
     button.textContent="Importar produtos válidos";
     $cat("cancelCatalogImport").disabled=true;
   }catch(error){
+    if(generation!==catalogCsvState.generation)return;
     $cat("catalogImportPreview").textContent=error.message||"Falha ao importar o catálogo.";
     button.disabled=false;button.textContent="Tentar importar novamente";
   }
