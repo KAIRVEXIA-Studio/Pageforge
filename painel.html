@@ -983,6 +983,7 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
     sessionInitialized=true;
     currentUser=user;
     products=[];
+    resetProductForm();
     setConnected(!!user);
     // Limpa imediatamente os dados em memória das ferramentas ao trocar de conta.
     window.dispatchEvent(new CustomEvent("kairvexia:account-changed"));
@@ -1018,6 +1019,7 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
     if(!currentUser)return {ok:false,error:"Faça login novamente para importar."};
     if(!Array.isArray(rows)||rows.length<1||rows.length>100)return {ok:false,error:"A importação aceita de 1 a 100 produtos por vez."};
     const allowedPlatforms=["Mercado Livre","Shopee","Amazon","SHEIN","Outra"];
+    const operationUserId=currentUser.id;
     const payload=[];
     for(const row of rows){
       const name=String(row?.name||"").trim();
@@ -1035,10 +1037,11 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
       }
       payload.push({
         name,plataform:platform,category:clean(row.category,100),price:clean(row.price,50),
-        image,link,description:clean(row.description,3000),sales,user_id:currentUser.id
+        image,link,description:clean(row.description,3000),sales,user_id:operationUserId
       });
     }
     const {data,error}=await db.from("Products").insert(payload).select("id");
+    if(currentUser?.id!==operationUserId)return {ok:false,error:"A conta mudou durante a importação. Entre novamente para conferir o catálogo."};
     if(error)return {ok:false,error:error.message};
     await loadProducts();
     return {ok:true,count:data?.length??payload.length};
@@ -1160,6 +1163,7 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
   async function saveProduct(event){
     event.preventDefault();
     if(!currentUser){message("productMessage","Faça login novamente.",true);return;}
+    const operationUserId=currentUser.id;
     const payload={
       name:byId("productName").value.trim(),
       plataform:byId("productPlatform").value,
@@ -1169,21 +1173,22 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
       link:byId("productLink").value.trim()||null,
       sales:Math.max(0,Math.trunc(Number(byId("productSales").value)||0)),
       description:byId("productDescription").value.trim()||null,
-      user_id:currentUser.id
+      user_id:operationUserId
     };
     if(!payload.name){message("productMessage","Informe o nome do produto.",true);return;}
     const button=byId("saveProductButton");button.disabled=true;button.textContent="Salvando...";
     const wasEditing=!!editingId;
     try{
       const result=wasEditing
-        ? await db.from("Products").update(payload).eq("id",editingId).eq("user_id",currentUser.id).select().single()
+        ? await db.from("Products").update(payload).eq("id",editingId).eq("user_id",operationUserId).select().single()
         : await db.from("Products").insert(payload).select().single();
+      if(currentUser?.id!==operationUserId)return;
       if(result.error){message("productMessage","Não foi possível salvar: "+result.error.message,true);return;}
       resetProductForm();
       await loadProducts();
       message("productMessage",wasEditing?"Alterações salvas com sucesso.":"Produto cadastrado com sucesso.");
     }catch(error){
-      message("productMessage","Falha inesperada ao salvar: "+(error?.message||"verifique sua conexão."),true);
+      if(currentUser?.id===operationUserId)message("productMessage","Falha inesperada ao salvar: "+(error?.message||"verifique sua conexão."),true);
     }finally{
       button.disabled=false;
       button.textContent=editingId?"Salvar alterações":"Salvar produto";
