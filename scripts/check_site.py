@@ -264,7 +264,7 @@ def main():
         fail("painel.html: sales ledger module is not loaded")
         return 1
 
-    for script_name in ("ai.js", "images.js", "campaigns.js", "reports.js", "catalog-tools.js", "qr.js", "pwa.js", "sw.js"):
+    for script_name in ("ai.js", "images.js", "campaigns.js", "reports.js", "catalog-tools.js", "qr.js", "sales.js", "pwa.js", "sw.js"):
         script_path = ROOT / script_name
         if not script_path.is_file():
             fail(f"Missing required JavaScript file: {script_name}")
@@ -282,7 +282,7 @@ def main():
         fail("Missing Android asset preparation script: scripts/prepare-native.mjs")
         return 1
     native_source = native_prepare.read_text(encoding="utf-8")
-    for script_name in ("campaigns.js", "reports.js", "catalog-tools.js", "qr.js"):
+    for script_name in ("campaigns.js", "reports.js", "catalog-tools.js", "qr.js", "sales.js"):
         if f'"{script_name}"' not in native_source:
             fail(f"Android web bundle is missing a panel module: {script_name}")
             return 1
