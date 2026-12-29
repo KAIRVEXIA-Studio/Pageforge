@@ -206,6 +206,7 @@ function initCatalogTools(){
   $cat("exportCatalogCsv").addEventListener("click",exportCatalog);
   $cat("confirmCatalogImport").addEventListener("click",importCatalog);
   $cat("cancelCatalogImport").addEventListener("click",cancelCatalogImport);
+  window.addEventListener("kairvexia:account-changed",()=>{cancelCatalogImport();$cat("catalogImportPreview").textContent="Conta alterada. Selecione novamente o arquivo para importar nesta conta.";});
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initCatalogTools,{once:true});else initCatalogTools();
 
