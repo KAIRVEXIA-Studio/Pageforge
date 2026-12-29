@@ -1256,7 +1256,7 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,12
     try{
       const {error}=await db.auth.signOut();
       if(error)throw error;
-      currentUser=null;products=[];resetProductForm();setConnected(false);
+      await handleSession(null);
     }catch(error){message("authMessage","Não foi possível encerrar a sessão: "+(error?.message||"tente novamente."),true);}
     finally{button.disabled=false;}
   });
