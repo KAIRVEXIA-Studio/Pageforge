@@ -12,6 +12,7 @@ const requiredFiles = [
   "reports.js",
   "catalog-tools.js",
   "qr.js",
+  "sales.js",
   "pwa.js",
   "sw.js",
   "manifest.webmanifest",
