@@ -6,8 +6,8 @@
   "description": "Kairvexia Studio Android wrapper and web application",
   "scripts": {
     "prepare:native": "node scripts/prepare-native.mjs",
-    "check:js": "node --check ai.js && node --check images.js && node --check campaigns.js && node --check reports.js && node --check catalog-tools.js && node --check qr.js && node --check sales.js && node --check pwa.js && node --check sw.js && node --check scripts/prepare-native.mjs && node --check scripts/test_campaign_parser.mjs && node --check scripts/test_catalog_csv.mjs && node --check scripts/test_qr.mjs",
-    "test": "node scripts/test_campaign_parser.mjs && node scripts/test_catalog_csv.mjs && node scripts/test_qr.mjs",
+    "check:js": "node --check ai.js && node --check images.js && node --check campaigns.js && node --check reports.js && node --check catalog-tools.js && node --check qr.js && node --check sales.js && node --check pwa.js && node --check sw.js && node --check scripts/prepare-native.mjs && node --check scripts/test_campaign_parser.mjs && node --check scripts/test_catalog_csv.mjs && node --check scripts/test_qr.mjs && node --check scripts/test_sales.mjs",
+    "test": "node scripts/test_campaign_parser.mjs && node scripts/test_catalog_csv.mjs && node scripts/test_qr.mjs && node scripts/test_sales.mjs",
     "verify": "npm run check:js && npm test"
   },
   "dependencies": {
